@@ -1,5 +1,13 @@
 Heart biofeedback
-Copyright 2026 Arnon Katz
+Copyright (C) 2026 Arnon Katz
 
 Created by Arnon Katz.
 https://github.com/myquanternet/heart-biofeedback
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License, version 3, as published by
+the Free Software Foundation. It comes with no warranty. See LICENSE.
+
+Additional term under section 7(b) of that license: copies and modified
+versions must keep the credit "Created by Arnon Katz" and the link above, in
+this file or in the legal notices that the program shows.

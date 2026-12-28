@@ -35,5 +35,5 @@ The heart picture and the guiding voice were made with Higgsfield.
 
 ## License and credit
 
-Copyright 2026 Arnon Katz. Licensed under the Apache License 2.0 (see `LICENSE`).
-You may use, change and share this code, also commercially. If you pass it on, changed or not, keep the copyright notice and the credit in `NOTICE`.
+Copyright (C) 2026 Arnon Katz. Licensed under the GNU Affero General Public License, version 3 (see `LICENSE`).
+You may use, change and share this code, also commercially. If you share a changed version, or run one as a website or service for others, you must offer them its full source code under the same license. Keep the credit in `NOTICE`.
