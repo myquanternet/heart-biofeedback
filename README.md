@@ -14,6 +14,7 @@ The phone lies on the chest and its motion sensors feel each heartbeat. Sea wave
 - `site/` is exactly what is live. To publish, deploy this folder as a static site (on Vercel: project `heart-biofeedback`, root directory `site`).
   - files at its top: the camera app, built and made small
   - `site/wave/`: the chest app, plain source (no build step)
+  - `site/about/`: the longer explanation that both apps link to
   - `site/chest/`: a 30-second check of whether the phone can feel the heart, and a helper the chest app uses
 - `camera-source/` is the readable source of the camera app.
 - `tools/build.py` builds `camera-source/` into `site/`. It needs Python 3 and Node. Run `python3 tools/build.py`.

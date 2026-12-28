@@ -113,7 +113,8 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
 #go:disabled{opacity:.55;cursor:default}
 .note{margin:0;max-width:340px;font-size:14px;text-align:center;color:var(--text)}
 .note[hidden]{display:none}
-.fine{margin:0;color:var(--muted);font-size:12.5px;text-align:center}
+.fine{margin:0;color:var(--muted);font-size:13px;text-align:center}
+.fine a{color:var(--text);white-space:nowrap;display:inline-block;padding:6px 4px}
 </style>
 <section class="panel" id="panel" aria-label="Heart">
   <div class="heartbox" id="heartbox">
@@ -150,7 +151,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
     <button type="button" id="mFace" role="radio" aria-checked="false">Face</button>
   </div>
   <button id="go" type="button">Start</button>
-  <p class="fine">Video stays on your device. For relaxation, not medical use. If you feel dizzy, breathe normally.</p>
+  <p class="fine">For relaxation, not medical use. If you feel dizzy, breathe normally. <a href="/about/#camera">How it works</a></p>
 </section>
 
 </main>
