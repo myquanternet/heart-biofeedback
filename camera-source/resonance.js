@@ -116,6 +116,15 @@
   // First time: the person's own pace is found quietly in the background, then remembered on the phone.
   var finder = null, known = false, done = 0;
   try { var kept = +localStorage.getItem('heart-pace'); if (PACES.indexOf(kept) >= 0) { pace = kept; known = true; } } catch (e) {}
+  // A short session can end before all paces are tried, so the results so far are kept and the next session goes on from there.
+  function newFinder() {
+    var f = new PaceFinder();
+    try {
+      var got = JSON.parse(localStorage.getItem('heart-pace-test'));
+      if (Array.isArray(got) && got.length < TEST.length && got.every(isFinite)) { f.found = got; f.i = got.length; }
+    } catch (e) {}
+    return f;
+  }
   function setPace(p) { pace = p; t0 = performance.now(); }
 
   function advice(e) {
@@ -171,7 +180,7 @@
     },
     /* Called on every drawn frame. Returns the place on the colour scale, or null while unknown. */
     frame: function (now, e, locked, running) {
-      if (running && !was) { finder = known ? null : new PaceFinder(); if (finder) pace = finder.pace(); t0 = now; fitRing(); }
+      if (running && !was) { finder = known ? null : newFinder(); if (finder) pace = finder.pace(); t0 = now; fitRing(); }
       was = running;
       ring.style.display = word.style.display = running ? 'block' : 'none';
       if (running) {
@@ -190,14 +199,19 @@
           if (finder.best) {
             setPace(finder.best); finder = null; known = true; done = performance.now();
             try { localStorage.setItem('heart-pace', pace); } catch (x) {}
-          } else setPace(finder.pace());
+          } else {
+            setPace(finder.pace());
+            try { localStorage.setItem('heart-pace-test', JSON.stringify(finder.found)); } catch (x) {}
+          }
         }
         if (!r || !r.score) shown = 0; else shown = shown ? shown + 0.4 * (r.score - shown) : r.score;
         num.textContent = shown ? Math.round(shown) : '–';
-        tip.textContent = !running ? (e.o.wideBeats ? 'Cover the back camera and flash with a fingertip, then tap Start' : 'Stand the phone up, keep your face in the frame, then tap Start') : locked ? advice(e) : 'Hold still and breathe with the ring';
+        tip.textContent = !running ? this.summary || (e.o.wideBeats ? 'Cover the back camera and flash with a fingertip, then tap Start' : 'Stand the phone up, keep your face in the frame, then tap Start') : locked ? advice(e) : 'Hold still and breathe with the ring';
       }
       return locked && shown ? 1 - shown / 100 : null;
     },
+    summary: '',                                                   // said in place of the first instruction after a session
+    now: function (ms) { return { score: shown, swing: r ? r.amp : 0, pace: pace, breath: ringAt(ms) }; },
     info: function () { return r; }
   };
 })();

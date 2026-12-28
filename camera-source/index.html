@@ -108,7 +108,14 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
 #mark{position:absolute;top:-4px;left:0;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:var(--text);box-shadow:0 0 0 2px var(--bg);transition:left .6s ease-out}
 #mark[hidden]{display:none}
 .ends{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:5px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
-#go{appearance:none;border:0;border-radius:999px;width:min(100%,340px);padding:12px 18px;background:var(--text);color:var(--bg);font:600 17px/1.2 var(--body);cursor:pointer}
+.pick{display:flex;gap:8px;width:min(100%,340px)}
+.pick button{flex:1;appearance:none;border:0;border-radius:999px;background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line);font:600 15px/1.1 var(--body);padding:11px 8px;cursor:pointer}
+.pick button[aria-checked="true"]{background:var(--line);color:var(--text)}
+#file button{color:var(--text)}
+.app:has(#file:not([hidden])) .stage{display:none}                 /* the result takes the place of the empty camera box */
+@media (max-height:620px){.heartbox{min-height:70px}}
+.pick[hidden],.read[hidden]{display:none}
+#go{appearance:none;border:0;border-radius:999px;width:min(100%,340px);padding:12px 18px;font-variant-numeric:tabular-nums;background:var(--text);color:var(--bg);font:600 17px/1.2 var(--body);cursor:pointer}
 #go.is-on{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--line)}
 #go:disabled{opacity:.55;cursor:default}
 .note{margin:0;max-width:340px;font-size:14px;text-align:center;color:var(--text)}
@@ -138,7 +145,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
     <div class="ring" id="ring"></div>
     <div class="word" id="word" aria-hidden="true"></div>
   </div>
-  <div class="read"><span class="num" id="bpm">–</span><span class="unit">bpm</span><span class="num res" id="res">–</span><span class="unit res">resonance</span></div>
+  <div class="read" id="read" hidden><span class="num" id="bpm">–</span><span class="unit">bpm</span><span class="num res" id="res">–</span><span class="unit res">resonance</span></div>
   <p class="tip" id="tip" role="status"></p>
   <p class="sub" id="sub" hidden></p>
   <div class="scale" dir="ltr">
@@ -149,6 +156,15 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
   <div class="modes" role="radiogroup" aria-label="Way of measuring">
     <button type="button" id="mFinger" role="radio" aria-checked="true">Finger</button>
     <button type="button" id="mFace" role="radio" aria-checked="false">Face</button>
+  </div>
+  <div class="pick" id="file" hidden>
+    <button type="button" id="save">Save file</button>
+    <button type="button" id="share" hidden>Share</button>
+  </div>
+  <div class="pick" id="len" role="radiogroup" aria-label="Session length">
+    <button type="button" role="radio" aria-checked="false" data-min="5">5 min</button>
+    <button type="button" role="radio" aria-checked="true" data-min="10">10 min</button>
+    <button type="button" role="radio" aria-checked="false" data-min="15">15 min</button>
   </div>
   <button id="go" type="button">Start</button>
   <p class="fine">For relaxation, not medical use. If you feel dizzy, breathe normally. <a href="/about/#camera">How it works</a></p>
@@ -439,6 +455,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
       g2.stroke();
     }
 
+    tick(now);
     if (now - lastText > 400) {
       lastText = now;
       bpmEl.textContent = s.locked && s.shown ? String(Math.round(s.shown)) : '–';
@@ -476,6 +493,67 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
   }
   requestAnimationFrame(render);
 
+  /* The session. Its time starts when the pulse is first found and stands still while the page is in the background.
+     One row a second is kept in memory, for the file the person can save or share afterwards. */
+  var LENGTHS = [5, 10, 15], minutes = 10, spent = 0, lastTick = 0, begun = false, rows = [], madeAt = null, goText = '';
+  var lenBtns = [].slice.call(document.querySelectorAll('#len button'));
+  try { var keptLen = +localStorage.getItem('heart-minutes'); if (LENGTHS.indexOf(keptLen) >= 0) minutes = keptLen; } catch (e) {}
+  function showLength() { lenBtns.forEach(function (b) { b.setAttribute('aria-checked', +b.dataset.min === minutes); }); }
+  lenBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      minutes = +b.dataset.min; showLength();
+      try { localStorage.setItem('heart-minutes', minutes); } catch (e) {}
+    });
+  });
+  showLength();
+
+  function mmss(sec) { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2); }
+  function mean(col) {
+    var t = 0, n = 0;
+    rows.forEach(function (r) { if (r[col] !== '') { t += r[col]; n++; } });
+    return n ? Math.round(t / n) : 0;
+  }
+  function tick(now) {
+    var dt = Math.min(1, (now - lastTick) / 1000); lastTick = now;
+    if (!running) return;
+    if (s.locked && !begun) { begun = true; madeAt = new Date(); dt = 0; }
+    if (begun) spent += dt;
+    if (begun && spent >= rows.length) {
+      var g = window.HeartGuide.now(now), c = engine.curve, hr = MODE === 'face' && c.length ? c[c.length - 1].hr : s.hr;
+      rows.push([rows.length, s.locked && hr ? +hr.toFixed(1) : '', s.locked && g.score ? Math.round(g.score) : '',
+        s.locked && g.score ? +g.swing.toFixed(1) : '', g.pace, +g.breath.toFixed(2)]);
+    }
+    var txt = 'Stop · ' + mmss(minutes * 60 - spent) + ' left';
+    if (txt !== goText) go.textContent = goText = txt;
+    if (spent >= minutes * 60) { if (window.HeartChime) window.HeartChime(); stop(); }
+  }
+  function sessionFile() {
+    var NL = String.fromCharCode(13, 10), text = 'second,heart_rate_bpm,resonance_0_100,pulse_swing_bpm,ring_breaths_per_minute,ring_0_empty_1_full' + NL +
+      rows.map(function (r) { return r.join(','); }).join(NL) + NL;
+    var d = new Date(madeAt.getTime() - madeAt.getTimezoneOffset() * 60000);
+    return new File([text], 'heart-session-' + d.toISOString().slice(0, 16).replace(/[T:]/g, '-') + '.csv', { type: 'text/csv' });
+  }
+  $('save').addEventListener('click', function () {
+    var f = sessionFile(), a = document.createElement('a'), b = $('save');
+    a.href = URL.createObjectURL(f); a.download = f.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    b.textContent = 'Saved to downloads';
+    setTimeout(function () { URL.revokeObjectURL(a.href); b.textContent = 'Save file'; }, 4000);
+  });
+  $('share').addEventListener('click', function () {
+    navigator.share({ files: [sessionFile()] }).catch(function (e) {
+      if (e && e.name !== 'AbortError') showNote('Sharing did not work here. Tap "Save file" instead.');
+    });
+  });
+  function showResult() {                                     // after a session that has something to show
+    if (rows.length < 30) return;
+    var score = mean(2);
+    window.HeartGuide.summary = (spent >= minutes * 60 ? 'Session complete. ' : 'Stopped after ' + mmss(spent) + '. ') +
+      (score ? 'Average resonance ' + score + ', pulse ' + mean(1) : 'No steady reading this time');
+    $('file').hidden = false;
+    try { $('share').hidden = !(navigator.canShare && navigator.canShare({ files: [sessionFile()] })); } catch (e) {}
+  }
+
   function showNote(msg) { note.textContent = msg || ''; note.hidden = !msg; }
 
   function start() {
@@ -493,10 +571,12 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
       video.srcObject = ms;
       return video.play();
     }).then(function () {
-      running = true; startedAt = performance.now();
+      running = true; startedAt = lastTick = performance.now();
+      spent = 0; begun = false; rows = []; goText = ''; window.HeartGuide.summary = '';
+      $('file').hidden = $('len').hidden = true; $('read').hidden = false;
       engine.reset(); clock = ''; probe = null; lastCT = -1; skinRef = null; face.x = face.y = N / 2; diag.t0 = startedAt; diag.n = 0; diag.seen = 0; diag.since = startedAt;
       s.locked = false; s.wasLocked = false; s.reason = 'search';
-      go.textContent = 'Stop'; go.classList.add('is-on'); go.disabled = false; live.hidden = false;
+      go.classList.add('is-on'); go.disabled = false; live.hidden = false;
       diag.torch = '-'; diag.torchAt = startedAt;
       if (MODE === 'finger') torch(true);
       layout(); schedule();
@@ -508,6 +588,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
   }
 
   function stop() {
+    var was = running;
     running = false;
     if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
     video.srcObject = null;
@@ -515,6 +596,8 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
     engine.reset();
     s.locked = false; s.wasLocked = false; s.reason = 'off';
     go.textContent = 'Start'; go.classList.remove('is-on'); go.disabled = false; live.hidden = true;
+    $('len').hidden = false; $('read').hidden = true;
+    if (was) showResult();
   }
 
   go.addEventListener('click', function () { if (running) stop(); else start(); });

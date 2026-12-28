@@ -36,6 +36,19 @@
       o.start(t); o.stop(t + len + 0.02);
     });
   }
+  // Two soft falling notes when the session is over, for closed eyes.
+  window.HeartChime = function () {
+    if (!on || !ctx || ctx.state !== 'running') return;
+    [[660, 0], [440, 0.9]].forEach(function (p) {
+      var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + 0.05 + p[1];
+      o.frequency.value = p[0];
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.4, t + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.5);
+      o.connect(g); g.connect(out);
+      o.start(t); o.stop(t + 2.6);
+    });
+  };
   (function watch() {
     var s = window.__pulse && window.__pulse.state;
     if (s && s.lastBeat !== last) {

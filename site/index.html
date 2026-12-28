@@ -100,7 +100,14 @@ background:linear-gradient(to right,hsl(280 82% 56%),hsl(240 82% 60%),hsl(200 82
 #mark{position:absolute;top:-4px;left:0;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:var(--text);box-shadow:0 0 0 2px var(--bg);transition:left .6s ease-out}
 #mark[hidden]{display:none}
 .ends{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:5px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
-#go{appearance:none;border:0;border-radius:999px;width:min(100%,340px);padding:12px 18px;background:var(--text);color:var(--bg);font:600 17px/1.2 var(--body);cursor:pointer}
+.pick{display:flex;gap:8px;width:min(100%,340px)}
+.pick button{flex:1;appearance:none;border:0;border-radius:999px;background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line);font:600 15px/1.1 var(--body);padding:11px 8px;cursor:pointer}
+.pick button[aria-checked="true"]{background:var(--line);color:var(--text)}
+#file button{color:var(--text)}
+.app:has(#file:not([hidden])) .stage{display:none}
+@media (max-height:620px){.heartbox{min-height:70px}}
+.pick[hidden],.read[hidden]{display:none}
+#go{appearance:none;border:0;border-radius:999px;width:min(100%,340px);padding:12px 18px;font-variant-numeric:tabular-nums;background:var(--text);color:var(--bg);font:600 17px/1.2 var(--body);cursor:pointer}
 #go.is-on{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--line)}
 #go:disabled{opacity:.55;cursor:default}
 .note{margin:0;max-width:340px;font-size:14px;text-align:center;color:var(--text)}
@@ -130,7 +137,7 @@ background:linear-gradient(to right,hsl(280 82% 56%),hsl(240 82% 60%),hsl(200 82
 <div class="ring" id="ring"></div>
 <div class="word" id="word" aria-hidden="true"></div>
 </div>
-<div class="read"><span class="num" id="bpm">–</span><span class="unit">bpm</span><span class="num res" id="res">–</span><span class="unit res">resonance</span></div>
+<div class="read" id="read" hidden><span class="num" id="bpm">–</span><span class="unit">bpm</span><span class="num res" id="res">–</span><span class="unit res">resonance</span></div>
 <p class="tip" id="tip" role="status"></p>
 <p class="sub" id="sub" hidden></p>
 <div class="scale" dir="ltr">
@@ -141,6 +148,15 @@ background:linear-gradient(to right,hsl(280 82% 56%),hsl(240 82% 60%),hsl(200 82
 <div class="modes" role="radiogroup" aria-label="Way of measuring">
 <button type="button" id="mFinger" role="radio" aria-checked="true">Finger</button>
 <button type="button" id="mFace" role="radio" aria-checked="false">Face</button>
+</div>
+<div class="pick" id="file" hidden>
+<button type="button" id="save">Save file</button>
+<button type="button" id="share" hidden>Share</button>
+</div>
+<div class="pick" id="len" role="radiogroup" aria-label="Session length">
+<button type="button" role="radio" aria-checked="false" data-min="5">5 min</button>
+<button type="button" role="radio" aria-checked="true" data-min="10">10 min</button>
+<button type="button" role="radio" aria-checked="false" data-min="15">15 min</button>
 </div>
 <button id="go" type="button">Start</button>
 <p class="fine">For relaxation, not medical use. If you feel dizzy, breathe normally. <a href="/about/#camera">How it works</a></p>
