@@ -1,0 +1,155 @@
+# Research behind the apps
+
+What is known, what is only an idea, and what we found while building. Last updated 28 December 2026.
+
+This page is background for a relaxation tool. It is not medical advice, and neither app is a medical device.
+
+## In short
+
+| Claim | Where it stands |
+|---|---|
+| Slow, even breathing makes the pulse rise and fall more with each breath | **Well supported** by reviews and many studies |
+| Each adult has a pace that works best, usually between 4.5 and 6.5 breaths a minute | **Supported**, and the basis of a standard protocol |
+| A phone on the chest can time heartbeats and breaths | **Shown in small laboratory studies** with healthy people at rest |
+| A phone camera can read the pulse from a face | **Works in good light and stillness**, and is much weaker with movement |
+| Slow breathing makes people feel better than a convincing placebo | **Not shown** in the largest controlled trial we found |
+| Slow breathing raises theta brain waves (about 4–8 Hz) | **Mixed.** Some studies find a rise, and a systematic review found a fall |
+| Heart–breath resonance brings the brain to 7 Hz | **Not shown.** No study we know of tests the whole chain |
+| Bentov's 7 Hz body wave leads to a special state of consciousness | **Hypothesis.** We found no independent confirmation |
+| These apps help a person enter the hypnagogic state | **Not tested yet** |
+
+## Four rhythms that are easy to confuse
+
+| Rhythm | Rate | What it is |
+|---|---|---|
+| Breathing at resonance | about 0.1 Hz | six breaths a minute |
+| Heartbeat | about 1 Hz | 60 beats a minute |
+| Body vibration (Bentov) | about 7 Hz | small mechanical movement after each heartbeat |
+| Theta brain waves | about 4–8 Hz | electrical activity, measured with EEG |
+
+The last two share a number, not a proven cause. A phone can feel movement. It cannot measure brain waves.
+
+## How to read the tables
+
+- **Text**: we opened the paper itself, though not always to the last page.
+- **Summary**: we read only an abstract, a library record or a news release.
+- **Not read**: it comes from the project's earlier notes, and we could not open it. Check it before relying on it.
+
+## 1. Breath and heart
+
+| Study | What it found | Limits | Checked |
+|---|---|---|---|
+| [Lehrer & Gevirtz 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4104929/) | Reviews how heart rate variability biofeedback may work. The best supported route is exercise of the baroreflex, which steadies blood pressure. Effects usually peak near six breaths a minute | A review of mechanisms, by leading proponents | Text |
+| [Shaffer & Meehan 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7578229/) | Protocol for finding a personal pace: 6.5, 6, 5.5, 5 and 4.5 breaths a minute, about two minutes each, with rests | Our app uses the same five paces for a shorter time and without rests | Text |
+| [Laborde et al. 2022](https://pubmed.ncbi.nlm.nih.gov/35623448/) | 223 studies. Slow breathing raised vagally mediated heart rate variability during a session, right after it, and after a course of sessions | Higher variability is not the same as better health | Summary |
+| [Shao et al. 2024](https://doi.org/10.1007/s12671-023-02294-2) | 31 studies, 1,133 people. Lower systolic blood pressure (SMD −0.45), slightly lower heart rate (−0.10), higher RMSSD (0.37) and SDNN (0.77) | The effect on negative emotion was not significant (p = 0.06) | Summary |
+| [Fincham et al. 2023](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10719279/) | 400 people, about 10 minutes a day for four weeks, 5.5 against 12 breaths a minute. **Both groups improved equally** in stress, anxiety, depression and wellbeing | Online trial. It tested feelings, not the heart rhythm | Summary |
+| [Ren & Zhang 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6528364/) | 30 young men breathed to sounds timed by their own heartbeats. Synchronized time rose from 20 s to 84 s (two beats in, two out) and 61 s (four in, four out) | The pulse swing **fell** with 2/2 and **rose** with 4/4. Synchronization and pulse swing are different things | Text |
+
+**For the apps:** resonance is the right thing to train and to show. The honest promise is "your pulse follows your breath", not "you will be less stressed".
+
+## 2. Breath, heart and brain
+
+| Study | What it found | Limits | Checked |
+|---|---|---|---|
+| [Takahashi et al. 2005](https://pubmed.ncbi.nlm.nih.gov/15649551/) | 20 adults in Zen meditation. Fast theta and slow alpha rose, mainly at the front of the head. Heart measures moved towards rest | No proof that breathing was the cause | Summary |
+| [Prinsloo et al. 2013](https://pubmed.ncbi.nlm.nih.gov/23129056/) | 18 men under work stress. Relative theta was higher during heart rate variability biofeedback than in the comparison group | Small pilot. The whole theta band, not 7 Hz | Summary |
+| [Hinterberger et al. 2019](https://doi.org/10.1088/1752-7163/ab20b2) | 37 people, breaths of 6 to 14 seconds. Slow brain potentials followed the breath most strongly at 10 seconds a breath | These potentials move at the pace of the breath, far below 7 Hz | Summary |
+| [Sargent et al. 2024](https://doi.org/10.1177/09567976241235932) | 37 adults at rest. Heart rate variability and brain waves were coupled in all bands. The influence ran more from heart to brain, except in gamma | Rest only, with no breathing exercise | Summary |
+| [Duda et al. 2026](https://doi.org/10.1007/s12671-026-02883-x) | 80 students, five minutes of mindfulness. Theta rose more when they slowed their breath on purpose | Skin conductance **rose** too, a sign of arousal rather than rest. The heart was not measured, according to our notes | Text |
+| [Kluger & Gross 2021](https://doi.org/10.1371/journal.pbio.3001457) | 28 people. Breathing modulated brain rhythms from 2 to 150 Hz across a wide network | Normal breathing at rest. Not specific to 7 Hz | Text |
+| [Zelano et al. 2016](https://doi.org/10.1523/JNEUROSCI.2586-16.2016) | Direct recordings in seven patients: brain activity followed breathing through the nose. In about 60 others, memory and fear recognition were better on the in-breath | Patients with epilepsy; short tasks | Summary |
+| [Wrobel & Hinterberger 2026](https://link.springer.com/article/10.1007/s10484-026-09795-5) | According to our notes: 25 people, with more theta, delta and low alpha at 10-second than at 6-second breaths | We confirmed only that the paper exists | Not read |
+
+**Evidence that points the other way**
+
+| Study | What it found | Checked |
+|---|---|---|
+| [Zaccaro et al. 2018](https://www.frontiersin.org/journals/human-neuroscience/articles/10.3389/fnhum.2018.00353/full) | Systematic review of 15 studies. Slow breathing raised alpha and **lowered** theta | Text |
+| [Sugimoto et al. 2026](https://doi.org/10.1162/JOCN.a.2392) | 54 studies, 2,569 people. Relaxation went with **alpha** (8–13 Hz), not with other bands | Summary of the preprint |
+
+**For the apps:** we do not claim any effect on brain waves. Testing the 7 Hz idea needs EEG during sessions, compared with ordinary breathing.
+
+## 3. Bentov's hypothesis
+
+Itzhak Bentov (*Stalking the Wild Pendulum*, 1977) sat people on a device that felt tiny body movements. He described a regular movement of about seven a second in deep meditation. He thought it came from a standing pressure wave in the aorta, and he linked it to the brain, to consciousness and to the Earth's field.
+
+- **Plausible:** each heartbeat does move the body a little, and this can be measured.
+- **Unproven:** the standing wave as the cause, and every link to the brain or consciousness.
+- **A warning about the number:** a phone lying on a chest may have its own wobble at a similar rate. A peak near 7 Hz proves nothing by itself.
+
+The 1983 US Army "Gateway" report repeats Bentov's model. It is not independent evidence. We know the book through summaries and project notes, not from a full reading.
+
+**For the apps:** the chest app shows Bentov's wave as an experimental side reading. It does not affect the score.
+
+## 4. The hypnagogic state
+
+This is the drifting state between waking and sleep, often with images, sounds or odd body sensations. It is not hypnosis.
+
+| Study | What it found | Limits | Checked |
+|---|---|---|---|
+| [Ghibellini & Meier 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10078162/) | Review. Mostly tied to the first sleep stage (N1). Reported rates run from 6% to 85% | The rates differ because the definitions do | Text |
+| [Biabani et al. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10482638/) | 139 studies of falling asleep. Theta and delta rise, alpha drops, and heart rate and blood pressure fall | Averages across many methods | Text |
+| [Tanaka et al. 1996](https://pubmed.ncbi.nlm.nih.gov/9122561/) | Alpha, theta and sleep spindles are the main features of falling asleep, scored in nine EEG stages | Small shifts that need EEG to see | Summary |
+| [Hayashi et al. 1998](https://hiroshima.repo.nii.ac.jp/records/2030176) | Images came mostly during theta or vertex sharp waves, and 88% were visual | In Japanese | Summary |
+| [Germain & Nielsen 2001](https://www.dreamscience.ca/en/documents/publications/_2001_Nielsen_Germain_Reprint_SRO_4_83-90_EEG_power_at_Sleep_Onset.pdf) | 24 people. During sleep-onset images delta rose, while theta was **lower** than when awake | So high theta is not a sure sign of this state | Text |
+| [Burgess et al. 1999](https://pubmed.ncbi.nlm.nih.gov/10352553/) | Heart rate dropped at each passage into sleep and rose at each arousal. The breath-linked pulse swing did not change | Six people | Summary |
+| [Lacaux et al. 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8654287/) | 83% (20 of 24) found a hidden rule after some N1 sleep, against 31% (15 of 49) who stayed awake and 14% (2 of 14) who slept deeper | One task. No theta finding | Text |
+| [Dormio, Haar Horowitz et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7590944) | 49 people. A hand sensor and spoken cues shaped dream reports: 67% mentioned the theme, against 3% without cues | Sleep stage was not verified | Text |
+| [Haar Horowitz et al. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10185495) | 49 people. Creativity scores were higher after a nap, and highest with a cued theme | 12 or 13 people in each group | Text |
+
+Listed in our notes but not read: [Hori 1985](https://pubmed.ncbi.nlm.nih.gov/4019057/), [Tanaka et al. 1998](https://pubmed.ncbi.nlm.nih.gov/9628119/), [Hayashi et al. 1999](https://pubmed.ncbi.nlm.nih.gov/10483662/), and a [dream EEG database, 2025](https://www.nature.com/articles/s41467-025-61945-1).
+
+**For the apps:** the chest app asks one yes/no question after each session. That records an experience. It cannot confirm a sleep stage or say when it happened. A falling pulse is a possible clue, not a detector.
+
+## 5. Measuring with a phone
+
+| Study | What it found | Limits | Checked |
+|---|---|---|---|
+| [Cinotti et al. 2025](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11859794/) | Phone on the chest. The rotation sensor found 97.3% of beats, the accelerometer 89.3%. Beat intervals agreed with ECG within about ±5 and ±7 ms | Ten healthy people at rest | Summary |
+| [Nayak & Bolic 2024](https://doi.org/10.1109/OJIM.2024.3477572) | Lowest average errors: 2.33% for heart rate and 2.52% for breathing rate | These are the best cases, not typical ones | Summary |
+| [Scarpetta et al. 2022](https://doi.org/10.1088/1748-0221/17/07/P07020) | Measured heartbeat and breath intervals together, checked against ECG and spirometry | We saw no figures in the summary | Summary |
+| [Wang et al. 2018](https://www.frontiersin.org/articles/10.3389/fbioe.2018.00033) | Compared ways to read the pulse from face video. The best complete method was still off by about 10 beats a minute (RMSE) on a public set of recordings | Movement hurt more than changes of light | Text |
+
+The camera app uses the plane-orthogonal-to-skin method (Wang et al. 2017) to cancel changes of light. We did not reopen that paper for this page.
+
+## 6. What we found while building
+
+These are engineering findings. Nearly all come from **simulated signals**. No one has compared the apps with an ECG.
+
+**Chest app**
+- In a web browser, the phones we tried give about 60 motion readings a second, rounded. That is enough for a pulse swing, but not for exact heart rate variability figures.
+- In simulation the rotation sensor was more dependable than the accelerometer. This matches Cinotti et al.
+- One heartbeat can show two bumps close together. In a first real recording, timing by the wrong bump moved about a third of the beats by some 45 ms and made the score too low. Lining each beat up with the average beat fixed it.
+- Slow drift in the pulse must be removed first, or it is mistaken for unsteady breathing.
+
+**Camera app**
+- The phone must stand still. In simulation the pulse was held 80–87% of the time on a steady phone, and only 9–18% in a moving hand.
+- Searching for the strongest rhythm turned noise into scores of up to 24. Measuring only at the pace of the ring brought that down to 1, and real resonance read the same as before.
+- The cost is that a person who breathes at another pace gets a low score, even if their own rhythm is good. In a five-minute simulation of six breaths a minute, the score was about 69 while the ring also showed six, and 1 when the ring moved to 4.5.
+
+**The score is our own.** It joins the size of the pulse swing at the pace of the breath with how steady that swing is:
+
+`score = 100 × (1 − e^(−swing / 8)) × steadiness`, with the swing in beats a minute and steadiness from 0 to 1.
+
+It is not a recognised medical measure. Use it to compare a person with themselves, not with others: the natural swing differs between people and usually shrinks with age.
+
+## 7. Safety
+
+- Do not put a phone on the chest with a pacemaker or another implanted heart device. The [FDA](https://www.fda.gov/radiation-emitting-products/cell-phones/magnets-cell-phones-and-smart-watches-may-affect-pacemakers-and-other-implanted-medical-devices) advises keeping phones at least 15 cm (six inches) away.
+- Breathe softly. Do not hold or force the breath. If you feel dizzy, breathe normally.
+- Never use the apps while driving or wherever falling asleep would be dangerous.
+
+## 8. Open questions, and how to test them
+
+1. **Are the readings right?** Record a session together with an ECG chest strap, and compare beat times and pulse swing. This comes first, because everything else rests on it.
+2. **Does feedback add anything?** Compare three kinds of session in random order: normal breathing, a fixed slow pace, and the adaptive guide. Fincham et al. show why a good comparison matters.
+3. **Does it lead to the hypnagogic state?** Compare how often people answer "Yes" after each kind of session. Decide the number of sessions and the measure of success beforehand.
+4. **Is Bentov's wave real, or the phone's own wobble?** Repeat with different phones and positions, and with the phone on something that has no heartbeat.
+5. **Does the brain follow?** Only EEG can answer this. Choose the band around 7 Hz in advance and compare it with its neighbours.
+
+**What would prove the main idea wrong:** if "Yes" is no more common after adaptive sessions than after a fixed slow pace, the adaptation adds nothing.
+
+---
+
+Found a mistake or a study we missed? Open an issue in this repository.

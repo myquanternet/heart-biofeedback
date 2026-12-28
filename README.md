@@ -26,6 +26,8 @@ The phone lies on the chest and its motion sensors feel each heartbeat. Sea wave
 
 Resonance here means: the pulse speeds up on the in-breath and slows down on the out-breath, in step with the guide. The score grows with the size of that swing and with how steadily it keeps to the breath.
 
+The studies behind the apps, what remains unproven, and what we found while building are in [RESEARCH.md](RESEARCH.md).
+
 ## Privacy and safety
 
 - Camera pictures and sensor readings stay on the phone. A session file is made only when the person taps "Save data" (chest app), or "Save file" or "Share" (camera app).
