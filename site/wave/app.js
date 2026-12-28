@@ -11,7 +11,7 @@ const LINES = {
   letgo: [56.72, 4.3, 'With each breath out, let go a little more.'], follows: [61.16, 5.7, 'Good. Your heart is following your breath. Stay with it.'],
   deeper: [67.11, 5.9, 'Breathe a little deeper, slowly, into your belly.']
 };
-let ac, out, lock, timer, rows = [], on = false, mark = {}, running = false, gotEvent = false, sea = null, voice, follow = null, pace = null, sounded = [], cues = [], facts = {};
+let ac, out, lock, timer, rows = [], on = false, mark = {}, running = false, gotEvent = false, sea = null, voice, follow = null, pace = null, sounded = [], cues = [], facts = {}, answers = {};
 const log = window.__log = [], guide = fetch(GUIDE).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
 function beep(times) {
   for (let i = 0; i < times; i++) {
@@ -102,6 +102,9 @@ function paint() {
   mark.now = mark.now == null ? H.score : mark.now + 0.3 * (H.score - mark.now);
   tint(mark.now); (mark.live = mark.live || []).push([Math.round(now), Math.round(H.score)]);
 }
+// when the session is over, one question comes before the results; the answer is kept with the session
+function ask() { show('Did you enter a hypnagogic state during the session?'); $('ask').hidden = false; $('go').hidden = true; }
+function answer(yes) { answers.hypnagogic = yes; $('ask').hidden = true; $('go').hidden = false; show('Reading your session'); setTimeout(result, 300); }
 function show(title, text, info) { $('title').textContent = title; $('text').textContent = text || ''; $('info').textContent = info || ''; }
 function finish(quiet) {
   clearInterval(timer); running = false; on = false; follow = null; pace = null; window.removeEventListener('devicemotion', onMotion);
@@ -119,7 +122,7 @@ async function start() {
     if (ok !== 'granted') return show('Motion access is off', 'Allow motion sensors for this site in your browser, then reload the page.');
   }
   try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}
-  running = true; gotEvent = false; rows = []; mark = {}; sounded = []; cues = []; facts = {}; $('save').hidden = $('intro').hidden = true; document.body.classList.remove('done'); document.body.classList.add('run'); tint(null); scrollTo(0, 0); $('heart').hidden = $('bentov').hidden = $('mins').hidden = true; $('big').hidden = false; $('go').textContent = 'Stop';
+  running = true; gotEvent = false; rows = []; mark = {}; sounded = []; cues = []; facts = {}; answers = {}; $('save').hidden = $('intro').hidden = $('ask').hidden = true; document.body.classList.remove('done'); document.body.classList.add('run'); tint(null); scrollTo(0, 0); $('heart').hidden = $('bentov').hidden = $('mins').hidden = true; $('big').hidden = false; $('go').textContent = 'Stop';
   window.addEventListener('devicemotion', onMotion);
   show('Lie down, phone on your chest', 'Listen for the voice.'); say('lie');
   const steps = [
@@ -132,7 +135,7 @@ async function start() {
   steps.push([G0, () => { mark.g0 = rows.length; startSea(); startHeart(); startBreath(); }]);
   steps.push([G1, () => { mark.g1 = rows.length; follow = null; pace = null; stopSea(); show('Let your breath go quiet', 'Stop counting. Stay still.'); say('quiet'); }]);
   steps.push([B0, () => { mark.b0 = rows.length; }]);
-  steps.push([B1, () => { finish(false); beep(2); show('Reading your session'); setTimeout(result, 900); }]);
+  steps.push([B1, () => { finish(false); beep(2); ask(); }]);
   const t0 = performance.now(); let next = 0, look = 0;
   timer = setInterval(() => {
     const s = (performance.now() - t0) / 1000, left = Math.max(0, Math.ceil(B1 - s));
@@ -213,9 +216,10 @@ async function zip(name, text) {
 }
 $('save').onclick = async () => {
   const t0 = rows[0][0], b = $('save'); b.disabled = true;
-  const text = JSON.stringify({ version: 5, saved: new Date().toISOString(), columns: 'ms,ax,ay,az,gx,gy,gz', mark, cues, facts, sounded: sounded.map(x => [Math.round(x[0] - t0), x[1], x[2]]), rows: rows.map(r => r.map((v, i) => i ? +v.toFixed(3) : +(v - t0).toFixed(1))) });
+  const text = JSON.stringify({ version: 6, saved: new Date().toISOString(), columns: 'ms,ax,ay,az,gx,gy,gz', mark, cues, facts, answers, sounded: sounded.map(x => [Math.round(x[0] - t0), x[1], x[2]]), rows: rows.map(r => r.map((v, i) => i ? +v.toFixed(3) : +(v - t0).toFixed(1))) });
   const a = document.createElement('a'); a.href = URL.createObjectURL(await zip('session.json', text)); a.download = 'body-wave-' + new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-') + '.zip';
   document.body.append(a); a.click(); a.remove(); b.disabled = false; b.textContent = 'Saved to downloads'; setTimeout(() => { b.textContent = 'Save data'; }, 4000);
 };
+$('yes').onclick = () => answer(true); $('no').onclick = () => answer(false);
 $('go').onclick = () => { if (running) { finish(true); show('Stopped', 'Tap Try again when you are ready.'); } else start(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && running) { finish(true); show('Stopped', 'The page has to stay open during the test.'); } });
