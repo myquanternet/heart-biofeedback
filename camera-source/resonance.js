@@ -204,7 +204,7 @@
         var T = 60000 / pace, at = (((now - t0) % T) + T) % T, inT = 0.4 * T, inn = at < inT;
         var left = inn ? inT - at : T - at, part = inn ? at / inT : (at - inT) / (T - inT);
         var f = ringAt(now);
-        ring.style.transform = 'scale(' + (0.8 + 0.26 * f).toFixed(4) + ')';
+        ring.style.transform = 'scale(' + (0.96 + 0.16 * f).toFixed(4) + ')';     // never smaller than the heart itself
         ring.style.opacity = (0.35 + 0.5 * f).toFixed(3);
         if (inn !== shownIn) {
           shownIn = inn;

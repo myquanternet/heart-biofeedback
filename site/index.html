@@ -105,11 +105,11 @@ background:radial-gradient(closest-side,hsl(var(--h) var(--s) 62% / .5),hsl(var(
 .ring.is-out .arc circle{stroke:hsl(var(--h) 85% 78%)}
 .chart{margin:0;width:min(100%,340px)}
 .chart[hidden]{display:none}
-.chart canvas{display:block;width:100%;height:118px}
-.keys{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-bottom:4px;color:var(--muted);font-size:13px}
-.keys i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-inline-end:5px;vertical-align:middle}
-.keys i.dash{height:0;border-radius:0;border-top:1.5px dashed rgba(236,232,242,.7)}
-.keys [hidden]{display:none}
+.chart canvas{display:block;width:100%}
+#chartCv{height:130px}
+#pulseCv{height:64px}
+.ctitle{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2px 0;color:var(--text);font-size:14px;font-weight:600}
+.ctitle span{color:var(--muted);font-weight:400;font-size:13px}
 .sub,.modes,.scale,#snd{display:none!important}
 .stage.is-locked .hint{opacity:0}
 .tip{margin:0 0 4px;font-size:18px;line-height:1.3;min-height:2.6em;display:flex;align-items:center;text-align:center}
@@ -174,8 +174,10 @@ background:linear-gradient(to right,hsl(280 82% 56%),hsl(240 82% 60%),hsl(200 82
 </div>
 <p class="note" id="note" role="alert" hidden></p>
 <figure class="chart" id="chart" hidden>
-<figcaption class="keys"><span><i id="keyRes"></i>Resonance</span><span><i style="background:#a39cb1"></i>Pulse</span><span id="keyAvgBox" hidden><i class="dash"></i><span id="keyAvg"></span></span></figcaption>
-<canvas id="chartCv" role="img" aria-label="Your session: resonance and pulse over time"></canvas>
+<div class="ctitle">Resonance <span id="keyAvg"></span></div>
+<canvas id="chartCv" role="img" aria-label="Resonance during the session"></canvas>
+<div class="ctitle">Pulse <span>beats a minute</span></div>
+<canvas id="pulseCv" role="img" aria-label="Pulse during the session"></canvas>
 </figure>
 <div class="modes" role="radiogroup" aria-label="Way of measuring">
 <button type="button" id="mFinger" role="radio" aria-checked="true">Finger</button>
@@ -186,7 +188,7 @@ background:linear-gradient(to right,hsl(280 82% 56%),hsl(240 82% 60%),hsl(200 82
 <button type="button" id="share" hidden>Share</button>
 </div>
 <div class="pick" id="len" role="radiogroup" aria-label="Session length">
-<button type="button" role="radio" aria-checked="false" data-min="2">2 min</button>
+<button type="button" role="radio" aria-checked="false" data-min="3">3 min</button>
 <button type="button" role="radio" aria-checked="false" data-min="5">5 min</button>
 <button type="button" role="radio" aria-checked="true" data-min="10">10 min</button>
 <button type="button" role="radio" aria-checked="false" data-min="15">15 min</button>
