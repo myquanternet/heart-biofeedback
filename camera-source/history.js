@@ -94,6 +94,7 @@
   refresh();
 
   window.SessionHistory = {
+    list: function (name) { return read(name); },
     add: function (name, s) {
       var list = read(name); list.push(s);
       try { localStorage.setItem(key(name), JSON.stringify(list.slice(-KEEP))); } catch (e) {}

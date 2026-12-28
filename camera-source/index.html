@@ -96,7 +96,30 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
 .sub{margin:-4px 0 0;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;direction:ltr}
 .sub[hidden]{display:none}
 .ring{position:absolute;aspect-ratio:1;border-radius:50%;border:3px solid hsl(var(--h) var(--s) 72%);display:none;pointer-events:none;will-change:transform,opacity}
-.word{position:absolute;display:none;pointer-events:none;color:#fff;font:600 19px/1 var(--body);text-shadow:0 1px 8px #000,0 0 3px #000}
+.word{position:absolute;display:none;flex-direction:column;align-items:center;gap:4px;pointer-events:none;color:#fff;font:600 19px/1 var(--body);text-shadow:0 1px 8px #000,0 0 3px #000}
+/* The breath guide: an arrow that rises on the in-breath and sinks on the out-breath, the seconds left until the switch,
+   and an arc on the ring that runs down with them. */
+.cue{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 4px #000);transition:transform .45s ease}
+.word.is-out .cue{transform:rotate(180deg)}
+.word.is-in .cue{animation:rise 1.4s ease-in-out infinite}
+.word.is-out .cue{animation:sink 1.4s ease-in-out infinite}
+@keyframes rise{0%,100%{translate:0 3px}50%{translate:0 -4px}}
+@keyframes sink{0%,100%{translate:0 -3px}50%{translate:0 4px}}
+.count{font:700 40px/1 var(--display);font-variant-numeric:tabular-nums;min-height:40px}
+.count.is-soon{color:hsl(var(--h) 90% 82%)}
+.count.pop{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+.arc{position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);transform:rotate(-90deg);overflow:visible}
+.arc circle{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:100 100}
+.ring.is-out .arc circle{stroke:hsl(var(--h) 85% 78%)}
+/* After a session: resonance and pulse, second by second. */
+.chart{margin:0;width:min(100%,340px)}
+.chart[hidden]{display:none}
+.chart canvas{display:block;width:100%;height:118px}
+.keys{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-bottom:4px;color:var(--muted);font-size:13px}
+.keys i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-inline-end:5px;vertical-align:middle}
+.keys i.dash{height:0;border-radius:0;border-top:1.5px dashed rgba(236,232,242,.7)}
+.keys [hidden]{display:none}
 /* One button, one line of guidance. The finer readings, the scale and the choice of camera stay in the code, off the screen. */
 .sub,.modes,.scale,#snd{display:none!important}
 .stage.is-locked .hint{opacity:0}
@@ -146,8 +169,12 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
       <div class="pic" id="pic" hidden><img id="heartImg" alt=""></div>
     </div>
     <div class="halo" id="halo"></div>
-    <div class="ring" id="ring"></div>
-    <div class="word" id="word" aria-hidden="true"></div>
+    <div class="ring" id="ring"><svg class="arc" viewBox="0 0 100 100" aria-hidden="true"><circle id="arc" cx="50" cy="50" r="50" pathLength="100"/></svg></div>
+    <div class="word" id="word" aria-hidden="true">
+      <svg class="cue" viewBox="0 0 30 30"><path d="M7 18l8-8 8 8"/></svg>
+      <span id="wordTxt"></span>
+      <b class="count" id="count"></b>
+    </div>
   </div>
   <div class="read" id="read" hidden><span class="num" id="bpm">–</span><span class="unit">bpm</span><span class="num res" id="res">–</span><span class="unit res">resonance</span></div>
   <p class="tip" id="tip" role="status"></p>
@@ -157,6 +184,10 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
     <div class="ends"><span id="lo">50</span><span id="scaleName"></span><span id="hi">110</span></div>
   </div>
   <p class="note" id="note" role="alert" hidden></p>
+  <figure class="chart" id="chart" hidden>
+    <figcaption class="keys"><span><i id="keyRes"></i>Resonance</span><span><i style="background:#a39cb1"></i>Pulse</span><span id="keyAvgBox" hidden><i class="dash"></i><span id="keyAvg"></span></span></figcaption>
+    <canvas id="chartCv" role="img" aria-label="Your session: resonance and pulse over time"></canvas>
+  </figure>
   <div class="modes" role="radiogroup" aria-label="Way of measuring">
     <button type="button" id="mFinger" role="radio" aria-checked="true">Finger</button>
     <button type="button" id="mFace" role="radio" aria-checked="false">Face</button>
@@ -166,6 +197,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
     <button type="button" id="share" hidden>Share</button>
   </div>
   <div class="pick" id="len" role="radiogroup" aria-label="Session length">
+    <button type="button" role="radio" aria-checked="false" data-min="2">2 min</button>
     <button type="button" role="radio" aria-checked="false" data-min="5">5 min</button>
     <button type="button" role="radio" aria-checked="true" data-min="10">10 min</button>
     <button type="button" role="radio" aria-checked="false" data-min="15">15 min</button>
@@ -326,6 +358,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
     shade.setAttribute('d', 'M0 0H' + W + 'V' + H + 'H0Z M' + (x - rx) + ' ' + y +
       'a' + rx + ' ' + ry + ' 0 1 0 ' + (2 * rx) + ' 0a' + rx + ' ' + ry + ' 0 1 0 ' + (-2 * rx) + ' 0Z');
   }
+  if (window.ResizeObserver) new ResizeObserver(function () { drawChart(); }).observe($('chart'));
   if (window.ResizeObserver) { var ro = new ResizeObserver(layout); ro.observe(stage); ro.observe(heartbox); }
   window.addEventListener('resize', layout);
   layout();
@@ -502,7 +535,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
 
   /* The session. Its time starts with the camera, whether or not a pulse is found yet, and stands still while the page is in the background.
      One row a second is kept in memory, for the file the person can save or share afterwards. */
-  var LENGTHS = [5, 10, 15], minutes = 10, spent = 0, lastTick = 0, rows = [], madeAt = null, goText = '';
+  var LENGTHS = [2, 5, 10, 15], minutes = 10, spent = 0, lastTick = 0, rows = [], madeAt = null, goText = '';
   var lenBtns = [].slice.call(document.querySelectorAll('#len button'));
   try { var keptLen = +localStorage.getItem('heart-minutes'); if (LENGTHS.indexOf(keptLen) >= 0) minutes = keptLen; } catch (e) {}
   function showLength() { lenBtns.forEach(function (b) { b.setAttribute('aria-checked', +b.dataset.min === minutes); }); }
@@ -551,9 +584,88 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
       if (e && e.name !== 'AbortError') showNote('Sharing did not work here. Tap "Save file" instead.');
     });
   });
+  /* The graph after a session: resonance (coloured like the heart) and the pulse (grey, its own scale on the right),
+     a few seconds smoothed, with the session's average as a dashed line. Gaps where there was no steady reading stay empty. */
+  var chartAvg = 0, chartPrev = null;
+  function hueOf(score) { return HUE_LO + (HUE_HI - HUE_LO) * (1 - score / 100); }
+  function smooth(col, half) {
+    return rows.map(function (r, i) {
+      if (r[col] === '') return null;
+      var t = 0, n = 0, j;
+      for (j = Math.max(0, i - half); j <= Math.min(rows.length - 1, i + half); j++) if (rows[j][col] !== '') { t += rows[j][col]; n++; }
+      return t / n;
+    });
+  }
+  function runs(vals, each) {                                 // each unbroken stretch of readings
+    var a = -1, i;
+    for (i = 0; i <= vals.length; i++) {
+      if (i < vals.length && vals[i] != null) { if (a < 0) a = i; }
+      else if (a >= 0) { each(a, i - 1); a = -1; }
+    }
+  }
+  function drawChart() {
+    var box = $('chart'), cv = $('chartCv');
+    if (box.hidden || !rows || !rows.length) return;
+    var u = Math.min(2, window.devicePixelRatio || 1), W = cv.width = Math.round(cv.clientWidth * u), H = cv.height = Math.round(cv.clientHeight * u);
+    if (!W || !H) return;
+    var g = cv.getContext('2d'), L = 28 * u, R = 30 * u, T = 7 * u, B = 18 * u, n = rows.length, res = smooth(2, 2), hr = smooth(1, 4), i;
+    function X(k) { return L + (W - L - R) * k / Math.max(1, n - 1); }
+    function Y(v) { return T + (H - T - B) * (1 - v / 100); }
+    g.clearRect(0, 0, W, H);
+    g.font = (11 * u) + 'px sans-serif'; g.lineJoin = 'round'; g.setLineDash([]);
+    [0, 50, 100].forEach(function (v) {
+      g.strokeStyle = '#322d3d'; g.lineWidth = u; g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke();
+      g.fillStyle = '#a39cb1'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(v, L - 6 * u, Y(v));
+    });
+    g.textBaseline = 'top'; g.textAlign = 'left'; g.fillText('0:00', L, H - B + 5 * u);
+    g.textAlign = 'right'; g.fillText(mmss(n - 1), W - R, H - B + 5 * u);
+    var grad = g.createLinearGradient(0, Y(100), 0, Y(0));
+    [100, 75, 50, 25, 0].forEach(function (v) { grad.addColorStop((100 - v) / 100, 'hsl(' + hueOf(v).toFixed(0) + ' 82% 62%)'); });
+    runs(res, function (a, b) {
+      g.beginPath(); g.moveTo(X(a), Y(0));
+      for (i = a; i <= b; i++) g.lineTo(X(i), Y(res[i]));
+      g.lineTo(X(b), Y(0)); g.closePath();
+      g.globalAlpha = 0.2; g.fillStyle = grad; g.fill(); g.globalAlpha = 1;
+      g.beginPath(); g.moveTo(X(a), Y(res[a]));
+      for (i = a + 1; i <= b; i++) g.lineTo(X(i), Y(res[i]));
+      g.lineWidth = 2.4 * u; g.strokeStyle = grad; g.stroke();
+    });
+    var lo = 1e9, hi = -1e9;
+    hr.forEach(function (v) { if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
+    if (hi > 0) {
+      lo = Math.floor(lo - 2); hi = Math.ceil(hi + 2);
+      var YH = function (v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
+      runs(hr, function (a, b) {
+        g.beginPath(); g.moveTo(X(a), YH(hr[a]));
+        for (i = a + 1; i <= b; i++) g.lineTo(X(i), YH(hr[i]));
+        g.lineWidth = 1.4 * u; g.strokeStyle = 'rgba(163,156,177,.85)'; g.stroke();
+      });
+      g.fillStyle = '#a39cb1'; g.textAlign = 'left'; g.textBaseline = 'middle';
+      g.fillText(hi, W - R + 6 * u, YH(hi)); g.fillText(lo, W - R + 6 * u, YH(lo));
+    }
+    if (chartAvg) {
+      g.setLineDash([4 * u, 4 * u]); g.lineWidth = u; g.strokeStyle = 'rgba(236,232,242,.55)';
+      g.beginPath(); g.moveTo(L, Y(chartAvg)); g.lineTo(W - R, Y(chartAvg)); g.stroke(); g.setLineDash([]);
+    }
+  }
+  function showChart() {
+    var hasRes = rows.some(function (r) { return r[2] !== ''; }), hasHr = rows.some(function (r) { return r[1] !== ''; });
+    if (!hasRes && !hasHr) return;
+    chartAvg = mean(2);
+    $('keyRes').style.background = 'linear-gradient(to right,' + [0, 25, 50, 75, 100].map(function (v) { return 'hsl(' + hueOf(v).toFixed(0) + ' 82% 62%)'; }).join(',') + ')';
+    $('keyAvg').textContent = chartAvg ? 'Average ' + chartAvg + (chartPrev != null ? ' (last time ' + chartPrev + ')' : '') : '';
+    $('keyAvgBox').hidden = !chartAvg;
+    $('chart').hidden = false;
+    drawChart();
+  }
+
   function showResult() {                                     // after a session that has something to show
     if (rows.length < 30) return;
     var score = mean(2), whole = spent >= minutes * 60;
+    chartPrev = null;
+    var past = window.SessionHistory.list ? window.SessionHistory.list('camera') : [];
+    for (var pi = past.length - 1; pi >= 0; pi--) if (past[pi].score != null) { chartPrev = past[pi].score; break; }
+    showChart();
     if (rows.length >= 120) window.SessionHistory.add('camera', { at: madeAt.getTime(), min: whole ? minutes : Math.round(spent / 6) / 10, score: score || null, bpm: mean(1) || null });
     window.HeartGuide.summary = (whole ? 'Session complete. ' : 'Stopped after ' + mmss(spent) + '. ') +
       (score ? 'Average resonance ' + score + ', pulse ' + mean(1) : 'No steady reading this time');
@@ -580,7 +692,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
     }).then(function () {
       running = true; startedAt = lastTick = performance.now();
       spent = 0; madeAt = new Date(); rows = []; goText = ''; window.HeartGuide.summary = '';
-      $('file').hidden = $('len').hidden = true; $('read').hidden = false;
+      $('file').hidden = $('len').hidden = $('chart').hidden = true; $('read').hidden = false;
       engine.reset(); clock = ''; probe = null; lastCT = -1; skinRef = null; face.x = face.y = N / 2; diag.t0 = startedAt; diag.n = 0; diag.seen = 0; diag.since = startedAt;
       s.locked = false; s.wasLocked = false; s.reason = 'search';
       go.classList.add('is-on'); go.disabled = false; live.hidden = false;

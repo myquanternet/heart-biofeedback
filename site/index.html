@@ -89,7 +89,27 @@ background:radial-gradient(closest-side,hsl(var(--h) var(--s) 62% / .5),hsl(var(
 .sub{margin:-4px 0 0;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;direction:ltr}
 .sub[hidden]{display:none}
 .ring{position:absolute;aspect-ratio:1;border-radius:50%;border:3px solid hsl(var(--h) var(--s) 72%);display:none;pointer-events:none;will-change:transform,opacity}
-.word{position:absolute;display:none;pointer-events:none;color:#fff;font:600 19px/1 var(--body);text-shadow:0 1px 8px #000,0 0 3px #000}
+.word{position:absolute;display:none;flex-direction:column;align-items:center;gap:4px;pointer-events:none;color:#fff;font:600 19px/1 var(--body);text-shadow:0 1px 8px #000,0 0 3px #000}
+.cue{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 4px #000);transition:transform .45s ease}
+.word.is-out .cue{transform:rotate(180deg)}
+.word.is-in .cue{animation:rise 1.4s ease-in-out infinite}
+.word.is-out .cue{animation:sink 1.4s ease-in-out infinite}
+@keyframes rise{0%,100%{translate:0 3px}50%{translate:0 -4px}}
+@keyframes sink{0%,100%{translate:0 -3px}50%{translate:0 4px}}
+.count{font:700 40px/1 var(--display);font-variant-numeric:tabular-nums;min-height:40px}
+.count.is-soon{color:hsl(var(--h) 90% 82%)}
+.count.pop{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+.arc{position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);transform:rotate(-90deg);overflow:visible}
+.arc circle{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:100 100}
+.ring.is-out .arc circle{stroke:hsl(var(--h) 85% 78%)}
+.chart{margin:0;width:min(100%,340px)}
+.chart[hidden]{display:none}
+.chart canvas{display:block;width:100%;height:118px}
+.keys{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-bottom:4px;color:var(--muted);font-size:13px}
+.keys i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-inline-end:5px;vertical-align:middle}
+.keys i.dash{height:0;border-radius:0;border-top:1.5px dashed rgba(236,232,242,.7)}
+.keys [hidden]{display:none}
 .sub,.modes,.scale,#snd{display:none!important}
 .stage.is-locked .hint{opacity:0}
 .tip{margin:0 0 4px;font-size:18px;line-height:1.3;min-height:2.6em;display:flex;align-items:center;text-align:center}
@@ -138,8 +158,12 @@ background:linear-gradient(to right,hsl(280 82% 56%),hsl(240 82% 60%),hsl(200 82
 <div class="pic" id="pic" hidden><img id="heartImg" alt=""></div>
 </div>
 <div class="halo" id="halo"></div>
-<div class="ring" id="ring"></div>
-<div class="word" id="word" aria-hidden="true"></div>
+<div class="ring" id="ring"><svg class="arc" viewBox="0 0 100 100" aria-hidden="true"><circle id="arc" cx="50" cy="50" r="50" pathLength="100"/></svg></div>
+<div class="word" id="word" aria-hidden="true">
+<svg class="cue" viewBox="0 0 30 30"><path d="M7 18l8-8 8 8"/></svg>
+<span id="wordTxt"></span>
+<b class="count" id="count"></b>
+</div>
 </div>
 <div class="read" id="read" hidden><span class="num" id="bpm">–</span><span class="unit">bpm</span><span class="num res" id="res">–</span><span class="unit res">resonance</span></div>
 <p class="tip" id="tip" role="status"></p>
@@ -149,6 +173,10 @@ background:linear-gradient(to right,hsl(280 82% 56%),hsl(240 82% 60%),hsl(200 82
 <div class="ends"><span id="lo">50</span><span id="scaleName"></span><span id="hi">110</span></div>
 </div>
 <p class="note" id="note" role="alert" hidden></p>
+<figure class="chart" id="chart" hidden>
+<figcaption class="keys"><span><i id="keyRes"></i>Resonance</span><span><i style="background:#a39cb1"></i>Pulse</span><span id="keyAvgBox" hidden><i class="dash"></i><span id="keyAvg"></span></span></figcaption>
+<canvas id="chartCv" role="img" aria-label="Your session: resonance and pulse over time"></canvas>
+</figure>
 <div class="modes" role="radiogroup" aria-label="Way of measuring">
 <button type="button" id="mFinger" role="radio" aria-checked="true">Finger</button>
 <button type="button" id="mFace" role="radio" aria-checked="false">Face</button>
@@ -158,6 +186,7 @@ background:linear-gradient(to right,hsl(280 82% 56%),hsl(240 82% 60%),hsl(200 82
 <button type="button" id="share" hidden>Share</button>
 </div>
 <div class="pick" id="len" role="radiogroup" aria-label="Session length">
+<button type="button" role="radio" aria-checked="false" data-min="2">2 min</button>
 <button type="button" role="radio" aria-checked="false" data-min="5">5 min</button>
 <button type="button" role="radio" aria-checked="true" data-min="10">10 min</button>
 <button type="button" role="radio" aria-checked="false" data-min="15">15 min</button>

@@ -125,6 +125,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var ring = $('ring'), word = $('word'), tip = $('tip'), num = $('res'), heart = $('heart');
+  var wordTxt = $('wordTxt'), count = $('count'), arc = $('arc'), shownCount = '', shownIn = null, shownArc = -1;
   var PACES = [6, 5.5, 5, 4.5, 7, 6.5], pace = PACES[0], t0 = 0, lastCalc = 0, r = null, shown = 0, was = false, ringW = 0;
   function fitRing() { var hw = heart.offsetWidth; if (hw !== ringW) { ringW = hw; ring.style.width = hw + 'px'; } }   // only when the heart has changed size
   // First time: the person's own pace is found quietly in the background, then remembered on the phone.
@@ -196,14 +197,30 @@
     frame: function (now, e, locked, running) {
       if (running && !was) { finder = known ? null : newFinder(); if (finder) pace = finder.pace(); t0 = now; fitRing(); }
       was = running;
-      ring.style.display = word.style.display = running ? 'block' : 'none';
+      ring.style.display = running ? 'block' : 'none';
+      word.style.display = running ? 'flex' : 'none';
       if (running) {
-        var f = ringAt(now), inn = ((now - t0) % (60000 / pace)) / (60000 / pace) < 0.4;
+        // where we are in this breath: in for 40% of it, out for 60%; the seconds left count down to the switch
+        var T = 60000 / pace, at = (((now - t0) % T) + T) % T, inT = 0.4 * T, inn = at < inT;
+        var left = inn ? inT - at : T - at, part = inn ? at / inT : (at - inT) / (T - inT);
+        var f = ringAt(now);
         ring.style.transform = 'scale(' + (0.8 + 0.26 * f).toFixed(4) + ')';
         ring.style.opacity = (0.35 + 0.5 * f).toFixed(3);
-        var txt = inn ? 'Breathe in' : 'Breathe out';
-        if (word.textContent !== txt) word.textContent = txt;
-      }
+        if (inn !== shownIn) {
+          shownIn = inn;
+          wordTxt.textContent = inn ? 'Breathe in' : 'Breathe out';
+          word.classList.toggle('is-in', inn); word.classList.toggle('is-out', !inn);
+          ring.classList.toggle('is-out', !inn);
+        }
+        var c = String(Math.max(1, Math.ceil(left / 1000)));
+        if (c !== shownCount) {
+          shownCount = c; count.textContent = c;
+          count.classList.toggle('is-soon', +c <= 3);
+          count.classList.remove('pop'); void count.offsetWidth; count.classList.add('pop');
+        }
+        var off = Math.round(part * 1000) / 10;                      // the arc runs down as the seconds do
+        if (off !== shownArc) { shownArc = off; arc.style.strokeDashoffset = off; }
+      } else shownIn = null;
       if (now - lastCalc > 500) {
         var dt = Math.min(1, (now - lastCalc) / 1000);
         lastCalc = now;
