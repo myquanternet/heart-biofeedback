@@ -21,7 +21,8 @@ The phone lies on the chest and its motion sensors feel each heartbeat. Sea wave
 
 ## How the readings work
 
-- **Camera app.** `engine.js` turns the colour of the face, frame by frame, into a pulse wave and a heart rate. `resonance.js` reads how far the heart rate rises and falls at the pace of the breathing ring, turns that into a score from 0 to 100, and writes the one line of guidance. `config.js` chooses the camera (`mode: 'face'` or `'finger'`).
+- **The heart.** Both apps show the same 3D heart, drawn by `heart3d.js` with WebGL. It turns by itself, and a finger or the mouse can turn it. Its shape and surface are `site/heart3d.bin` and `site/heart3d.webp`, made from the original model by `tools/heart3d/pack.mjs`. Without WebGL, the picture `heart.webp` stays.
+- **Camera app.** `engine.js` turns the colour of the face, frame by frame, into a pulse wave and a heart rate. `resonance.js` reads how far the heart rate rises and falls at the pace of the breathing ring, turns that into a score from 0 to 100 (sudden jumps in the reading are given little or no weight), and writes the one line of guidance. `config.js` chooses the camera (`mode: 'face'` or `'finger'`).
 - **Chest app.** `session.js` follows the heartbeat from the gyroscope and accelerometer, counts each breath in heartbeats, makes the sea sound, and scores the session. `app.js` runs the session and the screen. `wave.js` holds the experimental reading of the fine body wave described by Itzhak Bentov.
 
 Resonance here means: the pulse speeds up on the in-breath and slows down on the out-breath, in step with the guide. The score grows with the size of that swing and with how steadily it keeps to the breath.

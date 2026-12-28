@@ -36,29 +36,43 @@
   }
   /* Face: the ring sets the pace, so the swing is read at that pace only (breaths a minute). Looking for the strongest
      pace instead lets the unrest of a faint reading pass for a small resonance. Null while there is too little to read. */
+  function middle(list) { return list.slice().sort(function (p, q) { return p - q; })[list.length >> 1]; }
   function atPace(e, pace) {
-    var c = e.curve, n = c.length, i, k;
-    if (n < 14 || !c[n - 1].hr) return null;
-    var end = c[n - 1].t, s0 = n - 1;
-    while (s0 > 0 && c[s0 - 1].hr && end - c[s0 - 1].t <= 30) s0--;
-    var span = end - c[s0].t;
-    if (span < 18) return null;
-    var w = 2 * Math.PI * pace / 60, t0 = c[s0].t, plain = [], full = [];
-    function shape(t) { return [1, (t - t0) / span - 0.5, Math.cos(w * t), Math.sin(w * t), Math.cos(2 * w * t), Math.sin(2 * w * t)]; }
-    for (i = s0; i < n; i++) { var s = shape(c[i].t); full.push(s.concat(c[i].hr)); plain.push([1, s[1], c[i].hr]); }
-    var a = fit(plain), b = fit(full), r0 = 0, r1 = 0, lo = 1e9, hi = -1e9;
-    for (i = s0; i < n; i++) {
-      var g = shape(c[i].t), y1 = 0;
-      for (k = 0; k < 6; k++) y1 += b[k] * g[k];
-      r0 += Math.pow(c[i].hr - a[0] - a[1] * g[1], 2); r1 += Math.pow(c[i].hr - y1, 2);
+    var c = e.curve, n = c.length, i, k, pass;
+    if (n < 14) return null;
+    var end = c[n - 1].t, recent = c.filter(function (p) { return end - p.t <= 30; }), g = recent.filter(function (p) { return p.hr; });
+    if (g.length < 12 || end - g[g.length - 1].t > 4) return null;             // the pulse was lost more than a moment ago
+    var t0 = g[0].t, span = g[g.length - 1].t - t0;
+    if (span < 18 || g.length < 0.6 * recent.filter(function (p) { return p.t >= t0; }).length) return null;
+    // Readings from a face jump now and then to a rate no heart could reach in that moment. They must not decide the score:
+    // the far ones are left out, and the rest count less the further they lie from the curve that fits the others.
+    var mid = middle(g.map(function (p) { return p.hr; }));
+    g = g.filter(function (p) { return Math.abs(p.hr - mid) < 15; });
+    if (g.length < 12) return null;
+    var w = 2 * Math.PI * pace / 60, weight = g.map(function () { return 1; }), a, b, r0 = 0, r1 = 0, lo = 1e9, hi = -1e9;
+    var shapes = g.map(function (p) {
+      var t = p.t;
+      return [1, (t - t0) / span - 0.5, Math.cos(w * t), Math.sin(w * t), Math.cos(2 * w * t), Math.sin(2 * w * t)];
+    });
+    function weighted(terms) {
+      return fit(g.map(function (p, j) { var q = Math.sqrt(weight[j]); return shapes[j].slice(0, terms).concat(p.hr).map(function (v) { return v * q; }); }));
     }
+    function miss(j, by) { var y = g[j].hr; for (k = 0; k < by.length; k++) y -= by[k] * shapes[j][k]; return Math.abs(y); }
+    for (pass = 0; pass < 4; pass++) {
+      b = weighted(6);
+      if (pass === 3) break;
+      var off = g.map(function (p, j) { return miss(j, b); }), far = 4.7 * (1.48 * middle(off) + 0.5);
+      weight = off.map(function (d) { return d < far ? Math.pow(1 - d * d / (far * far), 2) : 0; });
+    }
+    a = weighted(2);
+    for (i = 0; i < g.length; i++) { r0 += weight[i] * Math.pow(miss(i, a), 2); r1 += weight[i] * Math.pow(miss(i, b), 2); }
     for (i = 0; i < 100; i++) {
       var x = 2 * Math.PI * i / 100, y = b[2] * Math.cos(x) + b[3] * Math.sin(x) + b[4] * Math.cos(2 * x) + b[5] * Math.sin(2 * x);
       lo = Math.min(lo, y); hi = Math.max(hi, y);
     }
     // the curve is smooth, so it holds far fewer separate readings than points: about one for every two seconds
     var ne = Math.max(10, span / 2), share = r0 ? 1 - (r1 / (ne - 6)) / (r0 / (ne - 2)) : 0;
-    return { amp: hi - lo, steady: Math.max(0, Math.min(1, (share - 0.3) / 0.5)) };
+    return { amp: hi - lo, steady: Math.max(0, Math.min(1, (share - 0.15) / 0.5)) };
   }
   /* pace: the breaths a minute that the ring is showing. With it, a reading from the face is taken at that pace only. */
   PulseEngine.prototype.resonance = function (pace) {

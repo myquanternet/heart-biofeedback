@@ -57,3 +57,8 @@ body.done{gap:22px;padding-top:32px;background:radial-gradient(90% 420px at 50% 
 #text:empty{display:none}
 body:has(#intro:not([hidden])){gap:14px;padding-bottom:16px}
 body:has(#intro:not([hidden])) #stage{--d:min(54vw,220px,26vh)}
+/* the 3D heart: it turns itself, and a finger can turn it */
+.pic.is-3d{background:none;-webkit-mask-image:none;mask-image:none;touch-action:pan-y;cursor:grab}
+.pic.is-3d img{display:none}
+.pic canvas{height:100%;margin:0}
+body.run #live.is-3d{animation:none}
