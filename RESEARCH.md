@@ -118,7 +118,7 @@ The camera app uses the plane-orthogonal-to-skin method (Wang et al. 2017) to ca
 These are engineering findings. Nearly all come from **simulated signals**. No one has compared the apps with an ECG.
 
 **Chest app**
-- In a web browser, the phones we tried give about 60 motion readings a second, rounded. That is enough for a pulse swing, but not for exact heart rate variability figures.
+- In a web browser, the one phone we tried gave about 60 motion readings a second, rounded. That was enough for a pulse swing, but not for exact heart rate variability figures.
 - In simulation the rotation sensor was more dependable than the accelerometer. This matches Cinotti et al.
 - One heartbeat can show two bumps close together. In a first real recording, timing by the wrong bump moved about a third of the beats by some 45 ms and made the score too low. Lining each beat up with the average beat fixed it.
 - Slow drift in the pulse must be removed first, or it is mistaken for unsteady breathing.
