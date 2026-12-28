@@ -493,9 +493,9 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
   }
   requestAnimationFrame(render);
 
-  /* The session. Its time starts when the pulse is first found and stands still while the page is in the background.
+  /* The session. Its time starts with the camera, whether or not a pulse is found yet, and stands still while the page is in the background.
      One row a second is kept in memory, for the file the person can save or share afterwards. */
-  var LENGTHS = [5, 10, 15], minutes = 10, spent = 0, lastTick = 0, begun = false, rows = [], madeAt = null, goText = '';
+  var LENGTHS = [5, 10, 15], minutes = 10, spent = 0, lastTick = 0, rows = [], madeAt = null, goText = '';
   var lenBtns = [].slice.call(document.querySelectorAll('#len button'));
   try { var keptLen = +localStorage.getItem('heart-minutes'); if (LENGTHS.indexOf(keptLen) >= 0) minutes = keptLen; } catch (e) {}
   function showLength() { lenBtns.forEach(function (b) { b.setAttribute('aria-checked', +b.dataset.min === minutes); }); }
@@ -516,9 +516,8 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
   function tick(now) {
     var dt = Math.min(1, (now - lastTick) / 1000); lastTick = now;
     if (!running) return;
-    if (s.locked && !begun) { begun = true; madeAt = new Date(); dt = 0; }
-    if (begun) spent += dt;
-    if (begun && spent >= rows.length) {
+    spent += dt;
+    if (spent >= rows.length) {
       var g = window.HeartGuide.now(now), c = engine.curve, hr = MODE === 'face' && c.length ? c[c.length - 1].hr : s.hr;
       rows.push([rows.length, s.locked && hr ? +hr.toFixed(1) : '', s.locked && g.score ? Math.round(g.score) : '',
         s.locked && g.score ? +g.swing.toFixed(1) : '', g.pace, +g.breath.toFixed(2)]);
@@ -572,7 +571,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
       return video.play();
     }).then(function () {
       running = true; startedAt = lastTick = performance.now();
-      spent = 0; begun = false; rows = []; goText = ''; window.HeartGuide.summary = '';
+      spent = 0; madeAt = new Date(); rows = []; goText = ''; window.HeartGuide.summary = '';
       $('file').hidden = $('len').hidden = true; $('read').hidden = false;
       engine.reset(); clock = ''; probe = null; lastCT = -1; skinRef = null; face.x = face.y = N / 2; diag.t0 = startedAt; diag.n = 0; diag.seen = 0; diag.since = startedAt;
       s.locked = false; s.wasLocked = false; s.reason = 'search';
