@@ -1,6 +1,15 @@
 const $ = id => document.getElementById(id);
-const SETTLE = 14, REST = 31, GUIDED = 600, SEA = 0.28;
-const A0 = SETTLE + 5, A1 = A0 + REST, G0 = A1 + 14.5, G1 = G0 + GUIDED, B0 = G1 + 8, B1 = B0 + REST;
+const SETTLE = 14, REST = 31, SEA = 0.28;
+const A0 = SETTLE + 5, A1 = A0 + REST, G0 = A1 + 14.5;
+// The chosen length is the whole session, quiet parts included: the breathing with the waves (G0 to G1) takes what they leave.
+const LENGTHS = [5, 10, 15];
+let minutes = 10, G1, B0, B1;
+try { const kept = +localStorage.getItem('chest-minutes'); if (LENGTHS.includes(kept)) minutes = kept; } catch (e) {}
+function setLength(m) {
+  minutes = m; B1 = m * 60; B0 = B1 - REST; G1 = B0 - 8;
+  for (const b of document.querySelectorAll('#len button')) b.setAttribute('aria-checked', +b.dataset.min === m);
+}
+setLength(minutes);
 const GUIDE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_31gD2ozh82w9IncsJufZdRaVCuj/7d6c140f-7530-4707-b868-08b6f9b46c74.mp3';
 // each line: where it starts in the recording, how long it is, and its words in case the recording cannot be loaded
 const LINES = {
@@ -111,7 +120,7 @@ function finish(quiet) {
   if (lock) { lock.release().catch(() => {}); lock = null; }
   document.body.classList.remove('run');
   if (quiet) { tint(100); stopSea(); out.disconnect(); try { speechSynthesis.cancel(); } catch (e) {} }
-  $('big').hidden = true; $('go').textContent = 'Try again';
+  $('big').hidden = true; $('len').hidden = !quiet; $('go').textContent = 'Try again';
 }
 async function start() {
   ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); out = ac.createDynamicsCompressor(); out.connect(ac.destination);
@@ -122,7 +131,7 @@ async function start() {
     if (ok !== 'granted') return show('Motion access is off', 'Allow motion sensors for this site in your browser, then reload the page.');
   }
   try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}
-  running = true; gotEvent = false; rows = []; mark = {}; sounded = []; cues = []; facts = {}; answers = {}; $('save').hidden = $('intro').hidden = $('ask').hidden = true; document.body.classList.remove('done'); document.body.classList.add('run'); tint(null); scrollTo(0, 0); $('heart').hidden = $('bentov').hidden = $('mins').hidden = true; $('big').hidden = false; $('go').textContent = 'Stop';
+  running = true; gotEvent = false; rows = []; mark = { minutes }; sounded = []; cues = []; facts = {}; answers = {}; $('len').hidden = $('save').hidden = $('intro').hidden = $('ask').hidden = true; document.body.classList.remove('done'); document.body.classList.add('run'); tint(null); scrollTo(0, 0); $('heart').hidden = $('bentov').hidden = $('mins').hidden = true; $('big').hidden = false; $('go').textContent = 'Stop';
   window.addEventListener('devicemotion', onMotion);
   show('Lie down, phone on your chest', 'Listen for the voice.'); say('lie');
   const steps = [
@@ -147,7 +156,7 @@ async function start() {
 }
 function result() {
   const guided = rows.slice(mark.g0, mark.g1), r = Math.round, mid = a => a.slice().sort((p, q) => p - q)[a.length >> 1];
-  $('save').hidden = rows.length < 600; document.body.classList.add('done'); scrollTo(0, 0);
+  $('len').hidden = false; $('save').hidden = rows.length < 600; document.body.classList.add('done'); scrollTo(0, 0);
   if (guided.length < 1200) return show('Too few readings', 'Keep the screen on and this page open during the session.');
   const off = (rows[mark.g0][0] - rows[mark.a0][0]) / 1000, S = (mark.starts || []).map(t => t - off), U = (mark.turns || []).map(t => t - off);
   const M = window.__minutes = Session.minutes(guided, mark.ks, mark.k, Session.phase(S, 10)), ok = M.map((m, i) => m && { i, ...m }).filter(Boolean);
@@ -220,6 +229,7 @@ $('save').onclick = async () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(await zip('session.json', text)); a.download = 'body-wave-' + new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-') + '.zip';
   document.body.append(a); a.click(); a.remove(); b.disabled = false; b.textContent = 'Saved to downloads'; setTimeout(() => { b.textContent = 'Save data'; }, 4000);
 };
+for (const b of document.querySelectorAll('#len button')) b.onclick = () => { setLength(+b.dataset.min); try { localStorage.setItem('chest-minutes', minutes); } catch (e) {} };
 $('yes').onclick = () => answer(true); $('no').onclick = () => answer(false);
 $('go').onclick = () => { if (running) { finish(true); show('Stopped', 'Tap Try again when you are ready.'); } else start(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && running) { finish(true); show('Stopped', 'The page has to stay open during the test.'); } });
