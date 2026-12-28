@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beating heart</title>
+<meta name="claude:search" content="Biofeedback experiment: rest a fingertip on the back camera, or show your face, and a glass-like symbolic heart beats at your pulse. In finger mode a breathing ring guides you, a resonance score from 0 to 100 colours the heart from red to violet, and HRV, breathing rate and the pulse wave are shown, with a heartbeat sound. One dark phone screen. HRV biofeedback, coherence, PPG.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600&family=Frank+Ruhl+Libre:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: one dark room, so the screen adds little light to the face; the heart is the only colour on the page.
+   Layout: camera with a face oval on top, the painted heart and its reading below (side by side when wide). */
+:root{
+  --bg:#07060a; --panel:#17141d; --line:#322d3d; --text:#ece8f2; --muted:#a39cb1; --live:#ff6b6b;
+  --display:"Frank Ruhl Libre","David Libre",Georgia,serif;
+  --body:"Assistant","Heebo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:400 16px/1.4 var(--body);display:flex;flex-direction:column;overflow:hidden}
+.app{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+@media (min-aspect-ratio:5/4){.app{flex-direction:row}}
+:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px;padding:0 12px;border-bottom:1px solid var(--line);font-size:14px;
+  --claude-color:var(--text);--claude-background:var(--bg);--claude-height:36px;--claude-font-family:var(--body)}
+.name{font:500 16px/1 var(--display);letter-spacing:.01em;white-space:nowrap}
+.tag{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live{margin-inline-start:auto;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--live);animation:blink 1.6s ease-in-out infinite}
+.live[hidden]{display:none}
+@keyframes blink{50%{opacity:.25}}
+@media (max-width:560px){.tag{display:none}}
+</style>
+<claude-header>
+  <span class="name">Beating heart</span>
+  <span class="tag">Interactive biofeedback</span>
+  <span class="live" id="live" hidden>Camera on</span>
+</claude-header>
+
+<main class="app">
+
+<style>
+.stage{position:relative;flex:1 1 38%;min-height:0;background:var(--panel);overflow:hidden}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);background:var(--panel)}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wave{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+.stage.is-finger{flex:0 1 27%}
+.stage.is-finger .wave{display:block}
+.stage.is-finger svg{display:none}
+.stage.is-finger video{transform:none;opacity:.28}
+#shade{fill:rgba(12,10,16,.62)}
+#oval{fill:none;stroke:var(--text);stroke-opacity:.75;stroke-width:2;stroke-dasharray:7 7;transition:stroke .5s,stroke-opacity .5s}
+.stage.is-locked #oval{stroke:hsl(var(--h) 80% 62%);stroke-opacity:1;stroke-dasharray:none}
+.hint{position:absolute;inset-inline:16px;bottom:12px;margin:0;display:flex;justify-content:center}
+.dbg{position:absolute;top:8px;left:8px;right:8px;margin:0;direction:ltr;text-align:left;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#fff;text-shadow:0 1px 2px #000}
+.dbg[hidden]{display:none}
+.hint span{cursor:pointer;background:rgba(21,19,27,.82);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;text-align:center}
+</style>
+<section class="stage" id="stage" aria-label="Camera">
+  <video id="video" playsinline muted></video>
+  <svg aria-hidden="true"><path id="shade" fill-rule="evenodd"/><ellipse id="oval"/></svg>
+  <canvas class="wave" id="wave" aria-hidden="true"></canvas>
+  <p class="dbg" id="dbg" hidden></p>
+  <p class="hint" role="status"><span id="hint">Your face will appear here, inside the frame</span></p>
+</section>
+
+<style>
+.panel{flex:1 1 62%;min-height:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 16px 12px;--h:265;--s:8%}
+.heartbox{position:relative;flex:1 1 0;min-height:120px;width:100%;display:flex;align-items:center;justify-content:center}
+.heart{position:relative;width:min(100%,300px);aspect-ratio:1;will-change:transform}
+.heart svg{position:absolute;inset:11%;width:78%;height:78%;overflow:visible}
+.pic{position:absolute;inset:0;isolation:isolate;background:hsl(var(--h) var(--s) 50%);
+  -webkit-mask-image:radial-gradient(closest-side,#000 88%,transparent 100%);mask-image:radial-gradient(closest-side,#000 88%,transparent 100%)}
+.pic[hidden]{display:none}
+.pic img{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:hard-light;filter:grayscale(1)}
+.halo{position:absolute;width:min(100%,300px);aspect-ratio:1;border-radius:50%;opacity:.1;pointer-events:none;will-change:opacity;
+  background:radial-gradient(closest-side,hsl(var(--h) var(--s) 62% / .5),hsl(var(--h) var(--s) 62% / 0))}
+.s-hi{stop-color:hsl(var(--h) var(--s) 74%)}
+.s-mid{stop-color:hsl(var(--h) var(--s) 54%)}
+.s-lo{stop-color:hsl(var(--h) var(--s) 30%)}
+.rim{fill:none;stroke:hsl(var(--h) var(--s) 22%);stroke-width:2.5;stroke-linejoin:round}
+.read{display:flex;align-items:baseline;gap:8px;direction:ltr}
+.num{font:700 44px/1 var(--display);font-variant-numeric:tabular-nums;min-width:2ch;text-align:center}
+.unit{color:var(--muted);font-size:15px}
+.sub{margin:-4px 0 0;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;direction:ltr}
+.sub[hidden]{display:none}
+.ring{position:absolute;aspect-ratio:1;border-radius:50%;border:3px solid hsl(var(--h) var(--s) 72%);display:none;pointer-events:none;will-change:transform,opacity}
+.word{position:absolute;display:none;pointer-events:none;color:#fff;font:600 19px/1 var(--body);text-shadow:0 1px 8px #000,0 0 3px #000}
+/* One button, one line of guidance. The finer readings, the scale and the choice of camera stay in the code, off the screen. */
+.sub,.modes,.scale,#snd{display:none!important}
+.stage.is-locked .hint{opacity:0}
+.tip{margin:0 0 4px;font-size:18px;line-height:1.3;min-height:2.6em;display:flex;align-items:center;text-align:center}
+.unit + .num{margin-left:12px}
+.modes{display:flex;width:min(100%,340px);border-radius:999px;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--line)}
+.modes button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font:600 14px/1.1 var(--body);padding:8px 10px;cursor:pointer}
+.modes button[aria-checked="true"]{background:var(--line);color:var(--text)}
+.scale{width:min(100%,340px)}
+.bar{position:relative;height:10px;border-radius:999px;
+  background:linear-gradient(to right,hsl(280 82% 56%),hsl(240 82% 60%),hsl(200 82% 54%),hsl(160 76% 46%),hsl(120 70% 46%),hsl(80 78% 48%),hsl(40 88% 54%),hsl(0 82% 56%))}
+#mark{position:absolute;top:-4px;left:0;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:var(--text);box-shadow:0 0 0 2px var(--bg);transition:left .6s ease-out}
+#mark[hidden]{display:none}
+.ends{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:5px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+#go{appearance:none;border:0;border-radius:999px;width:min(100%,340px);padding:12px 18px;background:var(--text);color:var(--bg);font:600 17px/1.2 var(--body);cursor:pointer}
+#go.is-on{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--line)}
+#go:disabled{opacity:.55;cursor:default}
+.note{margin:0;max-width:340px;font-size:14px;text-align:center;color:var(--text)}
+.note[hidden]{display:none}
+.fine{margin:0;color:var(--muted);font-size:12.5px;text-align:center}
+</style>
+<section class="panel" id="panel" aria-label="Heart">
+  <div class="heartbox" id="heartbox">
+    <div class="heart" id="heart" role="img" aria-label="A heart beating at your pulse">
+      <svg id="heartSvg" viewBox="0 0 200 184" aria-hidden="true">
+        <defs>
+          <radialGradient id="hg" cx="34%" cy="26%" r="86%">
+            <stop offset="0" class="s-hi"/><stop offset=".46" class="s-mid"/><stop offset="1" class="s-lo"/>
+          </radialGradient>
+          <radialGradient id="shine" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <path fill="url(#hg)" d="M100 176C100 176 14 124 14 62C14 32 36 12 62 12C78 12 92 20 100 34C108 20 122 12 138 12C164 12 186 32 186 62C186 124 100 176 100 176Z"/>
+        <ellipse cx="62" cy="52" rx="30" ry="22" fill="url(#shine)" transform="rotate(-28 62 52)"/>
+        <path class="rim" d="M100 176C100 176 14 124 14 62C14 32 36 12 62 12C78 12 92 20 100 34C108 20 122 12 138 12C164 12 186 32 186 62C186 124 100 176 100 176Z"/>
+      </svg>
+      <div class="pic" id="pic" hidden><img id="heartImg" alt=""></div>
+    </div>
+    <div class="halo" id="halo"></div>
+    <div class="ring" id="ring"></div>
+    <div class="word" id="word" aria-hidden="true"></div>
+  </div>
+  <div class="read"><span class="num" id="bpm">–</span><span class="unit">bpm</span><span class="num res" id="res">–</span><span class="unit res">resonance</span></div>
+  <p class="tip" id="tip" role="status"></p>
+  <p class="sub" id="sub" hidden></p>
+  <div class="scale" dir="ltr">
+    <div class="bar"><i id="mark" hidden></i></div>
+    <div class="ends"><span id="lo">50</span><span id="scaleName"></span><span id="hi">110</span></div>
+  </div>
+  <p class="note" id="note" role="alert" hidden></p>
+  <div class="modes" role="radiogroup" aria-label="Way of measuring">
+    <button type="button" id="mFinger" role="radio" aria-checked="true">Finger</button>
+    <button type="button" id="mFace" role="radio" aria-checked="false">Face</button>
+  </div>
+  <button id="go" type="button">Start</button>
+  <p class="fine">Video stays on your device. For relaxation, not medical use. If you feel dizzy, breathe normally.</p>
+</section>
+
+</main>
+
+<script src="config.js"></script>
+<script src="engine.js"></script>
+<script src="resonance.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var video = $('video'), stage = $('stage'), shade = $('shade'), oval = $('oval'), hint = $('hint');
+  var panel = $('panel'), heartbox = $('heartbox'), heart = $('heart'), halo = $('halo'), bpmEl = $('bpm'), mark = $('mark');
+  var go = $('go'), live = $('live'), note = $('note'), dbg = $('dbg'), wave = $('wave'), sub = $('sub');
+
+  // Everything that is still open to decision lives in config.js: the heart picture and the colour scale.
+  var CFG = window.HEART_CONFIG || {};
+  var BPM_LO = CFG.bpmLo || 50, BPM_HI = CFG.bpmHi || 110;
+  var HUE_LO = CFG.hueLo != null ? CFG.hueLo : 280, HUE_HI = CFG.hueHi != null ? CFG.hueHi : 0;
+  // With the fingertip and with the face alike, the colour follows resonance (0-100). High = violet, low = red.
+  function labels() { $('lo').textContent = 100; $('hi').textContent = 0; $('scaleName').textContent = 'Heart colour: resonance'; }
+  var hasPic = false;
+  if (CFG.img) {
+    var im = $('heartImg');
+    im.onload = function () { hasPic = true; $('pic').hidden = false; $('heartSvg').style.display = 'none'; };
+    im.src = CFG.img;                                    // until it loads, the drawn heart stays
+  }
+
+  // Two ways to measure. Fingertip on the back camera, lit by the flash: strong signal, real beat timing.
+  // Face in the front camera: no touch, weaker signal.
+  var MODE = CFG.mode === 'face' ? 'face' : 'finger';
+  var TEXT_F = {
+    off: 'Rest a fingertip on the back camera, then start',
+    cover: 'Cover the whole lens: the picture should be all red',
+    finger: 'Cover the back camera and flash with a fingertip',
+    search: 'Finding your pulse… hold the finger lightly and still',
+    lost: 'Signal lost. Keep the finger still, don’t press hard',
+    dark: 'Too dark. If the flash stays off, cover the lens facing a bright light'
+  };
+  var TEXT = {
+    off: 'Your face will appear here, inside the frame',
+    starting: 'Asking for the camera…',
+    search: 'Finding your pulse… keep your face in the frame, still',
+    face: 'No face in the frame. Move closer and fill the oval',
+    dim: 'Finding your pulse… low light, face a lamp or window',
+    locked: 'Pulse found',
+    lost: 'Signal lost. Hold still, facing the light',
+    dark: 'Too dark. Face a window or lamp',
+    bright: 'Too bright. Move out of direct light'
+  };
+  var ERR = {
+    NotAllowedError: 'No camera access. If you just allowed it, tap "Start" again. Inside the Claude phone app the camera is blocked: open the link in a browser.',
+    NotFoundError: 'No camera found on this device.',
+    NotReadableError: 'Another app is using the camera. Close it and try again.',
+    unsupported: 'This browser gives no camera access. Open the link in Safari or Chrome.',
+    other: 'The camera did not open. Try again.'
+  };
+
+  function withOpts(extra) {
+    var o = {}, k;
+    for (k in (CFG.engine || {})) o[k] = CFG.engine[k];
+    for (k in extra) o[k] = extra[k];
+    return o;
+  }
+  var engines = { face: new PulseEngine(CFG.engine), finger: new PulseEngine(withOpts({ scalar: 1, wideBeats: 1 })) };
+  var engine = engines[MODE];
+  var N = 48, GROW = 1.3, R0 = N / 2 / GROW;             // a square a bit larger than the oval is read as N x N samples;
+                                                          // in these samples the guide oval is a circle of radius R0
+  var cv = document.createElement('canvas'); cv.width = N; cv.height = N;
+  var FOLLOW = CFG.follow !== false;
+  var face = { x: N / 2, y: N / 2 };                      // where the face is now, in samples
+  var skinRef = null, diag = { fps: 0, lum: 0, share: 0, n: 0, t0: 0, torch: '-', rgb: '' };
+
+  /* Mean colour of the skin around the face centre. "Skin" is whatever has the colour of the middle of the face,
+     so background, hair, eyes and glasses are left out. The reading window follows the face as it drifts inside
+     the oval, so the same patch of skin is read even when the hand holding the phone sways. */
+  function readFace(d) {
+    var x, y, i, r, g, b, sum, cr = 0, cg = 0, mid = 0, n = 0;
+    var fx = Math.round(face.x), fy = Math.round(face.y);
+    for (y = fy - 6; y < fy + 6; y++) for (x = fx - 6; x < fx + 6; x++) {
+      i = (y * N + x) * 4; sum = d[i] + d[i + 1] + d[i + 2] + 1;
+      cr += d[i] / sum; cg += d[i + 1] / sum; mid += sum; n++;
+    }
+    cr /= n; cg /= n; mid /= n;
+    if (!skinRef) skinRef = [cr, cg];
+    else { skinRef[0] += 0.03 * (cr - skinRef[0]); skinRef[1] += 0.03 * (cg - skinRef[1]); }
+    var R = 0, G = 0, B = 0, W = 0, sx = 0, sy = 0, sw = 0;
+    var rin = 0.76 * R0, rout = 0.94 * R0, rfar = 1.25 * R0;
+    for (y = 0; y < N; y++) for (x = 0; x < N; x++) {
+      var dx = x + 0.5 - face.x, dy = y + 0.5 - face.y, dd = Math.sqrt(dx * dx + dy * dy);
+      if (dd > rfar) continue;
+      i = (y * N + x) * 4; r = d[i]; g = d[i + 1]; b = d[i + 2]; sum = r + g + b + 1;
+      if (sum < 90 || sum < 0.45 * mid || sum > 735) continue;   // hair, shadow or glare: no pulse to read there
+      var dr = r / sum - skinRef[0], dg = g / sum - skinRef[1], dist = Math.sqrt(dr * dr + dg * dg);
+      var ws = dist <= 0.04 ? 1 : (dist >= 0.07 ? 0 : (0.07 - dist) / 0.03);
+      if (!ws) continue;
+      sx += ws * (x + 0.5); sy += ws * (y + 0.5); sw += ws;
+      var win = dd <= rin ? 1 : (dd >= rout ? 0 : (rout - dd) / (rout - rin));
+      if (win) { win *= ws; R += win * r; G += win * g; B += win * b; W += win; }
+    }
+    if (FOLLOW && sw > 30) {
+      var lim = rout + 1;
+      face.x = Math.max(lim, Math.min(N - lim, face.x + 0.35 * (sx / sw - face.x)));
+      face.y = Math.max(lim, Math.min(N - lim, face.y + 0.35 * (sy / sw - face.y)));
+    }
+    if (W < 1) return null;
+    return { r: R / W, g: G / W, b: B / W, share: W / (Math.PI * 0.72 * R0 * R0), skinTone: skinRef[0] > skinRef[1] + 0.02 };
+  }
+  /* Fingertip: the mean colour of the whole picture. Covered and lit, it is bright red. */
+  function readFinger() {
+    cx.drawImage(video, 0, 0, 16, 16);
+    var d = cx.getImageData(0, 0, 16, 16).data, r = 0, g = 0, b = 0, i;
+    for (i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+    var n = d.length / 4, red = 0, bx, by, x, y;
+    for (by = 0; by < 16; by += 4) for (bx = 0; bx < 16; bx += 4) {      // is every part of the picture finger-red?
+      var br = 0, bg = 0, bb = 0;
+      for (y = by; y < by + 4; y++) for (x = bx; x < bx + 4; x++) { i = (y * 16 + x) * 4; br += d[i]; bg += d[i + 1]; bb += d[i + 2]; }
+      if (br > 1.25 * bg + 64 && br > 1.25 * bb + 64) red++;
+    }
+    return { r: r / n, g: g / n, b: b / n, red: red };
+  }
+  function torch(on) {
+    try {
+      var tr = stream && stream.getVideoTracks()[0];
+      if (!tr || !tr.applyConstraints) { diag.torch = 'no'; return; }
+      tr.applyConstraints({ advanced: [{ torch: on }] }).then(function () { diag.torch = on ? 'on' : 'off'; }, function () { diag.torch = 'no'; });
+    } catch (e) { diag.torch = 'no'; }
+  }
+
+  var cx = cv.getContext('2d', { willReadFrequently: true });
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var stream = null, running = false, startedAt = 0, geom = null, wake = null;
+  var clock = '', lastCT = -1, showDbg = false;
+  var s = { reason: 'off', locked: false, wasLocked: false, hr: 0, shown: 0, lastBeat: -1e9, period: 1, hue: 265, sat: 8 };
+  var lastRender = 0, lastText = 0, shownReason = '', setH = -1, setS = -1;
+
+  /* Face oval: placed in the camera box, and the same numbers say which pixels to read. */
+  function layout() {
+    var W = stage.clientWidth, H = stage.clientHeight;
+    if (!W || !H) return;
+    var ry = Math.min(0.40 * H, 0.30 * W * 1.32), rx = ry / 1.32, x = W / 2, y = H * 0.46;
+    geom = { W: W, H: H, x: x, y: y, rx: rx, ry: ry };
+    oval.setAttribute('cx', x); oval.setAttribute('cy', y); oval.setAttribute('rx', rx); oval.setAttribute('ry', ry);
+    var side = Math.max(110, Math.min(heartbox.clientWidth, heartbox.clientHeight, 460));
+    heart.style.width = halo.style.width = side + 'px';
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    wave.width = Math.round(W * dpr); wave.height = Math.round(H * dpr);
+    shade.setAttribute('d', 'M0 0H' + W + 'V' + H + 'H0Z M' + (x - rx) + ' ' + y +
+      'a' + rx + ' ' + ry + ' 0 1 0 ' + (2 * rx) + ' 0a' + rx + ' ' + ry + ' 0 1 0 ' + (-2 * rx) + ' 0Z');
+  }
+  if (window.ResizeObserver) { var ro = new ResizeObserver(layout); ro.observe(stage); ro.observe(heartbox); }
+  window.addEventListener('resize', layout);
+  layout();
+
+  /* When was this frame taken? The camera's own stamp is steadier than the moment we are told about it,
+     but only if it runs at the pace of the page clock. Each candidate is checked during the settling second. */
+  var probe = null;
+  function probeClock(now, meta) {
+    if (!meta) return;
+    var p = { now: now, captureTime: meta.captureTime, presentationTime: meta.presentationTime };
+    if (!probe) probe = { first: p };
+    probe.last = p;
+  }
+  function pickClock() {
+    clock = 'now';
+    if (!probe) return;
+    var span = probe.last.now - probe.first.now;
+    if (span < 300) return;
+    ['presentationTime', 'captureTime'].forEach(function (k) {
+      var a = probe.first[k], b = probe.last[k];
+      if (typeof a === 'number' && typeof b === 'number' && b - a > 0.85 * span && b - a < 1.18 * span) clock = k;
+    });
+  }
+  function frameTime(now, meta) {
+    if (!clock) pickClock();
+    var t = clock === 'now' ? now : meta && meta[clock];
+    return (typeof t === 'number' ? t : now) / 1000;
+  }
+
+  function onFrame(now, meta) {
+    if (!running) return;
+    var vw = video.videoWidth, vh = video.videoHeight;
+    if (now - startedAt <= 1000) probeClock(now, meta);
+    if (vw && vh && MODE === 'finger' && now - startedAt > 1000) {
+      try {
+        var c = readFinger(), all = c.r + c.g + c.b;
+        diag.n++; diag.lum = all / 3; diag.rgb = Math.round(c.r) + ',' + Math.round(c.g) + ',' + Math.round(c.b);
+        if (now - diag.t0 >= 1000) { diag.fps = Math.round(diag.n * 1000 / (now - diag.t0)); diag.n = 0; diag.t0 = now; }
+        var covered = c.r > 60 && c.r > 1.5 * c.g && c.r > 1.5 * c.b && c.red >= 14;
+        if (covered) s.offSince = 0; else if (!s.offSince) s.offSince = now;
+        if (!covered && now - s.offSince < 700) {
+          /* wait: the engine bridges short gaps */
+        } else if (!covered) {
+          if (now - s.offSince > 2500) { engine.reset(); s.wasLocked = false; }   // a short slip keeps the reading
+          s.locked = false;
+          s.reason = all < 90 ? 'dark' : (c.red >= 4 ? 'cover' : 'finger');
+          if (diag.torch !== 'on' && now - diag.torchAt > 1500) { diag.torchAt = now; torch(true); }   // some phones need a second ask
+        } else {
+          var sf = engine.push(frameTime(now, meta), all, 0, 0);
+          if (sf.locked && !s.locked) { s.shown = sf.hr; s.wasLocked = true; }
+          s.locked = sf.locked; s.hr = sf.hr;
+          if (sf.locked && sf.hr) s.period = 60 / sf.hr;
+          if (sf.beats) s.lastBeat = performance.now();
+          s.reason = sf.locked ? 'locked' : (s.wasLocked ? 'lost' : 'search');
+        }
+      } catch (e) { /* a frame that cannot be read is skipped */ }
+    } else if (vw && vh && geom && now - startedAt > 1000) {     // first second: the camera is still settling
+      // The video fills its box like "cover"; map the oval's bounding box back to video pixels.
+      var k = Math.max(geom.W / vw, geom.H / vh);
+      var sw = 2 * GROW * geom.rx / k, sh = 2 * GROW * geom.ry / k;
+      var sx = vw / 2 - sw / 2, sy = (vh - geom.H / k) / 2 + (geom.y - GROW * geom.ry) / k;
+      try {
+        cx.drawImage(video, sx, sy, sw, sh, 0, 0, N, N);
+        var f = readFace(cx.getImageData(0, 0, N, N).data);
+        var lum = f ? 0.299 * f.r + 0.587 * f.g + 0.114 * f.b : 0;
+        diag.n++; diag.lum = lum; diag.share = f ? f.share : 0;
+        if (now - diag.t0 >= 1000) { diag.fps = Math.round(diag.n * 1000 / (now - diag.t0)); diag.n = 0; diag.t0 = now; }
+        if (!f || lum < 30 || lum > 247) {
+          engine.reset(); s.locked = false; s.wasLocked = false;
+          s.reason = lum > 247 ? 'bright' : 'dark';
+        } else {
+          var st = engine.push(frameTime(now, meta), f.r, f.g, f.b);
+          if (st.locked && !s.locked) { s.shown = st.hr; s.wasLocked = true; }
+          s.locked = st.locked; s.hr = st.hr;
+          if (st.locked && st.hr) s.period = 60 / st.hr;
+          if (st.beats) s.lastBeat = performance.now();
+          s.reason = st.locked ? 'locked' : (f.share < 0.25 || !f.skinTone ? 'face' : (lum < 95 ? 'dim' : (s.wasLocked ? 'lost' : 'search')));
+        }
+      } catch (e) { /* a frame that cannot be read is skipped */ }
+    }
+    schedule();
+  }
+
+  function schedule() {
+    if (!running) return;
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(onFrame);
+    else requestAnimationFrame(function (now) {
+      if (video.currentTime !== lastCT) { lastCT = video.currentTime; onFrame(now, null); } else schedule();
+    });
+  }
+
+  /* One beat: a fast swell, a slower release, and a small second bump, like the two heart sounds. */
+  function swell(dt, period) {
+    if (dt < 0 || dt > 2) return 0;
+    var p = dt < 0.06 ? dt / 0.06 : Math.exp(-(dt - 0.06) / 0.16);
+    var d2 = dt - 0.32 * period;
+    if (d2 > 0) p += 0.3 * (d2 < 0.05 ? d2 / 0.05 : Math.exp(-(d2 - 0.05) / 0.12));
+    return p;
+  }
+
+  function render(now) {
+    var fd = Math.min(0.1, (now - lastRender) / 1000 || 0.016); lastRender = now;
+    var p = s.locked ? swell((now - s.lastBeat) / 1000, s.period) : 0;
+    var x = 0, th = s.hue, ts = 8, colored = false;
+    var guide = window.HeartGuide ? window.HeartGuide.frame(now, engine, s.locked, running) : null;
+    if (s.locked && s.hr) {
+      s.shown += (s.hr - s.shown) * (1 - Math.exp(-fd / 1.2));
+      colored = guide !== null;                            // no resonance yet: the heart beats without colour
+      x = Math.max(0, Math.min(1, guide || 0));
+      if (colored) { th = HUE_LO + (HUE_HI - HUE_LO) * x; ts = 82; }
+    }
+    var k = 1 - Math.exp(-fd / 0.5);
+    s.hue += (th - s.hue) * k; s.sat += (ts - s.sat) * k;
+    if (Math.abs(s.hue - setH) > 0.4 || Math.abs(s.sat - setS) > 0.4) {
+      setH = s.hue; setS = s.sat;
+      panel.style.setProperty('--h', s.hue.toFixed(1));
+      panel.style.setProperty('--s', s.sat.toFixed(1) + '%');
+      stage.style.setProperty('--h', s.hue.toFixed(1));
+    }
+    heart.style.transform = 'scale(' + (1 + (reduce ? 0.015 : (hasPic ? 0.085 : 0.12)) * p).toFixed(4) + ')';
+    halo.style.opacity = (0.08 + (s.locked ? 0.1 : 0) + 0.42 * p).toFixed(3);
+
+    if (MODE === 'finger' && running && !(window.HeartGuide && window.HeartGuide.draw(wave, now, engine, s.locked, s.hue))) {                    // the pulse wave of the last 6 s
+      var g2 = wave.getContext('2d'), wv = engine.wave, i0 = engine.waveI, top = 1e-9, wi;
+      for (wi = 0; wi < 180; wi++) top = Math.max(top, Math.abs(wv[wi]));
+      g2.clearRect(0, 0, wave.width, wave.height);
+      g2.beginPath();
+      for (wi = 0; wi < 180; wi++) {
+        var px = wi / 179 * wave.width, py = wave.height * 0.5 - wv[(i0 + wi) % 180] / top * wave.height * 0.26;
+        if (wi) g2.lineTo(px, py); else g2.moveTo(px, py);
+      }
+      g2.lineWidth = wave.height / 90; g2.lineJoin = 'round';
+      g2.strokeStyle = 'hsl(' + s.hue.toFixed(0) + ' ' + Math.max(8, s.sat).toFixed(0) + '% 66%)';
+      g2.stroke();
+    }
+
+    if (now - lastText > 400) {
+      lastText = now;
+      bpmEl.textContent = s.locked && s.shown ? String(Math.round(s.shown)) : '–';
+      mark.hidden = !colored;
+      var extra = [];
+      if (MODE === 'finger' && s.locked) {
+        var hv = engine.hrv(), br = engine.breath();
+        extra.push(hv ? 'HRV ' + Math.round(hv) + ' ms' : 'Measuring HRV…');
+        if (br) extra.push('Breathing ' + (Math.round(br * 2) / 2) + '/min');
+      }
+      sub.textContent = extra.join(' · '); sub.hidden = !extra.length;
+      if (s.locked) mark.style.left = (x * 100).toFixed(1) + '%';
+      // Watchdog: frames arrive but the reading does not grow, so the frame clock is not usable. Fall back to the page clock.
+      if (running && s.reason !== 'dark' && s.reason !== 'bright' && now - startedAt > 1500) {
+        if (engine.sigN !== diag.seen) { diag.seen = engine.sigN; diag.since = now; }
+        else if (now - diag.since > 4000 && clock !== 'now') { clock = 'now'; engine.reset(); diag.since = now; }
+      }
+      if (showDbg && MODE === 'finger') {
+        dbg.textContent = 'fps ' + diag.fps + ' · rgb ' + diag.rgb + ' · flash ' + diag.torch + ' · read ' + Math.floor(engine.sigN / 30) + 's · strength ' +
+          (Math.sqrt(engine.pow) * 1000).toFixed(1) + ' · peak ' + engine.quality.toFixed(2) + ' · pace ' + Math.round(engine.reg * 6) + '/6 · ' +
+          (engine.hrSpec ? engine.hrSpec.toFixed(0) : '-') + ' bpm · hrv ' + engine.hrv().toFixed(0) + ' · breath ' + engine.breath();
+      } else if (showDbg) {
+        dbg.textContent = 'fps ' + diag.fps + ' · light ' + Math.round(diag.lum) + ' · skin ' + Math.round(diag.share * 100) +
+          '% · read ' + Math.floor(engine.sigN / 30) + 's · strength ' + (Math.sqrt(engine.pow) * 1000).toFixed(1) + ' · peak ' + engine.quality.toFixed(2) + ' (' + engine.qMean.toFixed(2) + ') · steady ' + engine.stable + '/16 · pace ' +
+          Math.round(engine.reg * 6) + '/6 · ' + (engine.hrSpec ? engine.hrSpec.toFixed(0) : '-') + ' bpm · off ' +
+          ((face.x - N / 2) / R0).toFixed(2) + ',' + ((face.y - N / 2) / R0).toFixed(2);
+      }
+      if (s.reason !== shownReason) {
+        shownReason = s.reason;
+        hint.textContent = (MODE === 'finger' && TEXT_F[s.reason]) || TEXT[s.reason] || '';
+        stage.classList.toggle('is-locked', s.reason === 'locked');
+      }
+    }
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+
+  function showNote(msg) { note.textContent = msg || ''; note.hidden = !msg; }
+
+  function start() {
+    showNote('');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showNote(ERR.unsupported); return; }
+    go.disabled = true; s.reason = 'starting';
+    navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: MODE === 'finger'
+        ? { facingMode: { ideal: 'environment' }, width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 30, max: 30 } }
+        : { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30, max: 30 } }
+    }).then(function (ms) {
+      stream = ms;
+      ms.getVideoTracks().forEach(function (t) { t.addEventListener('ended', stop); });
+      video.srcObject = ms;
+      return video.play();
+    }).then(function () {
+      running = true; startedAt = performance.now();
+      engine.reset(); clock = ''; probe = null; lastCT = -1; skinRef = null; face.x = face.y = N / 2; diag.t0 = startedAt; diag.n = 0; diag.seen = 0; diag.since = startedAt;
+      s.locked = false; s.wasLocked = false; s.reason = 'search';
+      go.textContent = 'Stop'; go.classList.add('is-on'); go.disabled = false; live.hidden = false;
+      diag.torch = '-'; diag.torchAt = startedAt;
+      if (MODE === 'finger') torch(true);
+      layout(); schedule();
+      try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }, function () {}); } catch (e) {}
+    }).catch(function (e) {
+      stop();
+      showNote(ERR[e && e.name] || ERR.other);
+    });
+  }
+
+  function stop() {
+    running = false;
+    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+    video.srcObject = null;
+    if (wake) { try { wake.release(); } catch (e) {} wake = null; }
+    engine.reset();
+    s.locked = false; s.wasLocked = false; s.reason = 'off';
+    go.textContent = 'Start'; go.classList.remove('is-on'); go.disabled = false; live.hidden = true;
+  }
+
+  go.addEventListener('click', function () { if (running) stop(); else start(); });
+  hint.addEventListener('click', function () { showDbg = !showDbg; dbg.hidden = !showDbg; });
+
+  function setMode(m) {
+    var was = running;
+    if (was) stop();
+    MODE = m; engine = engines[m]; engine.reset();
+    $('mFinger').setAttribute('aria-checked', m === 'finger'); $('mFace').setAttribute('aria-checked', m === 'face');
+    stage.classList.toggle('is-finger', m === 'finger'); labels(); panel.classList.toggle('is-face', m === 'face');
+    shownReason = ''; sub.hidden = true; showNote('');
+    if (was) start();
+  }
+  $('mFinger').addEventListener('click', function () { if (MODE !== 'finger') setMode('finger'); });
+  $('mFace').addEventListener('click', function () { if (MODE !== 'face') setMode('face'); });
+  setMode(MODE);
+  document.addEventListener('visibilitychange', function () { if (document.hidden && running) engine.reset(); });
+
+  // Say up front when this view cannot offer a camera at all.
+  try {
+    if (window.claude && typeof window.claude.use === 'function') {
+      window.claude.use('permissions').then(function (perm) {
+        if (!perm || typeof perm.state !== 'function') return;
+        return Promise.resolve(perm.state('camera')).then(function (v) {
+          if (v === 'unavailable' && !running) showNote(ERR.NotAllowedError);
+        });
+      }).catch(function () {});
+    }
+  } catch (e) {}
+
+  window.__pulse = { state: s, get engine() { return engine; }, setMode: setMode };          // for checking the page from outside
+})();
+</script>
+<script src="sound.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One even wave</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600&family=Frank+Ruhl+Libre:wght@500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="/heart.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage" role="img" aria-label="A glass heart above one moving wave of light">
+<div class="pic" id="live"><img src="/heart.webp" alt=""></div>
+<div id="sea"><i></i></div>
+</div>
+<div id="heart" hidden>
+<div class="pair">
+<figure><div class="pic" id="pic"><img src="/heart.webp" alt=""></div><figcaption>You now</figcaption></figure>
+<figure><div class="pic goal" style="--h:280"><img src="/heart.webp" alt=""></div><figcaption>The goal</figcaption></figure>
+</div>
+<div class="scale" id="scale" role="img"><i id="dot"></i></div>
+<div class="ends"><span>Low</span><span>High</span></div>
+</div>
+<h1 id="title" role="status">One even wave</h1>
+<div id="big" hidden></div>
+<p id="text"></p>
+<div id="intro">
+<p><b>Aim</b> Bring your heart and your breath into one rhythm: your pulse rises as you breathe in and falls as you breathe out.</p>
+<p><b>Result</b> A resonance score from 0 to 100 and your heart in colour. Violet is the goal.</p>
+<p><b>Helps with</b> Relaxing and breathing slowly.</p>
+<p><b>How</b> Lie on your back, phone flat on your chest. A voice guides you for 12 minutes.</p>
+</div>
+<div id="bentov" hidden>
+<h2>Your session</h2>
+<dl>
+<div><dt>Pulse swing</dt><dd id="b1"></dd></div>
+<div><dt>Steadiness</dt><dd id="b2"></dd></div>
+<div><dt>Heart rate</dt><dd id="b3"></dd></div>
+<div><dt>Bentov's body wave</dt><dd id="b4"></dd></div>
+</dl>
+</div>
+<div id="mins" hidden>
+<div>Resonance, minute by minute <b id="v1"></b></div><canvas id="m1"></canvas>
+<div id="best"></div><canvas id="c1"></canvas>
+</div>
+<button id="go">Start</button>
+<button id="save" hidden>Save data</button>
+<p id="info">Do not use with a pacemaker or other implanted heart device. For relaxation, not medical use. If you feel dizzy, breathe normally. Turn the volume up. Your data stays on your phone unless you save and send it.</p>
+<script src="/chest/check.js"></script>
+<script src="wave.js"></script>
+<script src="session.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

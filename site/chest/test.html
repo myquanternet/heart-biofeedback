@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chest check</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--bg:#07060a;--line:#322d3d;--text:#ece8f2;--muted:#a39cb1;--live:#ff6b6b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(--text);font:400 18px/1.45 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px 20px;text-align:center}
+h1{font:700 32px/1.2 Georgia,serif;margin:0;max-width:16em;text-wrap:balance}
+p{margin:0;max-width:26em}
+#big{font:700 88px/1 Georgia,serif;font-variant-numeric:tabular-nums}
+#trace{width:100%;max-width:480px;height:150px}
+#info{color:var(--muted);font-size:14px;white-space:pre-line}
+button{appearance:none;border:0;border-radius:999px;background:var(--live);color:#1a0808;font:600 20px/1 system-ui,sans-serif;padding:18px 56px;cursor:pointer}
+:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1 id="title" role="status">Can your phone feel your heart?</h1>
+<div id="big" hidden></div>
+<p id="text">Tap Start and lie on your back. Lay the phone flat on the middle of your chest, screen up. Stay still and breathe normally. One beep starts the test. Two beeps end it, 30 seconds later.</p>
+<canvas id="trace" hidden role="img" aria-label="Movement of the chest over six seconds"></canvas>
+<button id="go">Start</button>
+<p id="info">Turn the volume up. Movement data stays on your phone. Not a medical test.</p>
+<script src="check.js"></script>
+<script>
+const $ = id => document.getElementById(id), SETTLE = 12, TEST = 30;
+let ac, lock, timer, rows = [], recording = false, running = false, gotEvent = false;
+function beep(times) {
+  const t = ac.currentTime + 0.05;
+  for (let i = 0; i < times; i++) {
+    const o = ac.createOscillator(), g = ac.createGain(), s = t + i * 0.45;
+    o.frequency.value = 880; o.connect(g); g.connect(ac.destination);
+    g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.6, s + 0.02);
+    g.gain.setValueAtTime(0.6, s + 0.25); g.gain.linearRampToValueAtTime(0, s + 0.3);
+    o.start(s); o.stop(s + 0.32);
+  }
+  window.__beeps = (window.__beeps || 0) + times;
+}
+function onMotion(e) {
+  const a = e.accelerationIncludingGravity, r = e.rotationRate || {};
+  if (!a || a.x == null) return;
+  gotEvent = true;
+  if (recording) rows.push([e.timeStamp, a.x, a.y, a.z, r.alpha || 0, r.beta || 0, r.gamma || 0]);
+}
+function show(title, text, info) { $('title').textContent = title; $('text').textContent = text || ''; $('info').textContent = info || ''; }
+function finish() {
+  clearInterval(timer); running = recording = false; window.removeEventListener('devicemotion', onMotion);
+  if (lock) { lock.release().catch(() => {}); lock = null; }
+  $('big').hidden = true; $('go').textContent = 'Try again';
+}
+async function start() {
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+  if (!window.DeviceMotionEvent) return show('This device has no motion sensor', 'Open this page on a phone.');
+  if (DeviceMotionEvent.requestPermission) {
+    let ok = 'denied'; try { ok = await DeviceMotionEvent.requestPermission(); } catch (e) {}
+    if (ok !== 'granted') return show('Motion access is off', 'Close this tab, open the page again and tap Allow.');
+  }
+  try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  running = true; gotEvent = false; rows = []; $('trace').hidden = true; $('big').hidden = false; $('go').textContent = 'Stop';
+  window.addEventListener('devicemotion', onMotion);
+  show('Lie down, phone on your chest', 'Wait for the beep.');
+  const t0 = performance.now(); let phase = 0;
+  timer = setInterval(() => {
+    const s = (performance.now() - t0) / 1000;
+    $('big').textContent = Math.max(0, Math.ceil(s < SETTLE ? SETTLE - s : SETTLE + 1 + TEST - s));
+    if (phase === 0 && s > 3 && !gotEvent) { finish(); return show('No motion readings', 'This browser is not sharing the motion sensor. Try Chrome or Safari on a phone.'); }
+    if (phase === 0 && s >= SETTLE) { phase = 1; beep(1); show('Testing', 'Stay still. Breathe normally.'); }
+    if (phase === 1 && s >= SETTLE + 1) { phase = 2; recording = true; }
+    if (phase === 2 && s >= SETTLE + 1 + TEST) { finish(); beep(2); result(); }
+  }, 100);
+}
+function result() {
+  if (rows.length < TEST * 20) return show('Too few readings', 'Keep the screen on and this page open during the test.');
+  const R = ChestCheck.run(rows), a = R.acc, g = R.gyr; window.__result = R;
+  const best = g && (g.level > a.level || (g.level === a.level && g.r > a.r)) ? g : a, bpm = Math.round(best.bpm);
+  const line = (n, s) => n + ': ' + (s ? ['not felt', 'weak', 'felt'][s.level] + (s.level ? ', ' + Math.round(s.bpm) + ' bpm' : '') + ' (' + s.r.toFixed(2) + ')' : 'not available');
+  show(best.level === 2 ? 'Yes. It felt your heart: ' + bpm + ' bpm' : best.level === 1 ? 'Maybe. A weak beat near ' + bpm + ' bpm' : 'No. It did not feel your heart',
+    best.level === 2 ? 'Check the number against your pulse. The line is six seconds of chest movement.' : 'Move the phone a little to the left of the breastbone, on thin clothing, and try again.',
+    line('Accelerometer', a) + '\n' + line('Rotation sensor', g) + '\n' + Math.round(R.rate) + ' readings a second, smallest step ' + R.stepA.toPrecision(2) + (g ? ' / ' + R.stepG.toPrecision(2) : ''));
+  draw(best.trace, R.FS, best.level);
+}
+function draw(x, fs, level) {
+  const c = $('trace'); c.hidden = false;
+  const d = devicePixelRatio || 1, w = c.width = c.clientWidth * d, h = c.height = c.clientHeight * d, k = c.getContext('2d');
+  const n = 6 * fs, from = Math.max(0, (x.length - n) >> 1), v = Array.from(x.slice(from, from + n)), m = Math.max(1e-9, ...v.map(Math.abs));
+  k.strokeStyle = level ? '#ff6b6b' : '#a39cb1'; k.lineWidth = 2 * d; k.lineJoin = 'round'; k.beginPath();
+  v.forEach((y, i) => k.lineTo(i / (v.length - 1) * w, h / 2 - y / m * h * 0.46)); k.stroke();
+}
+$('go').onclick = () => { if (running) { finish(); show('Stopped', 'Tap Try again when you are ready.'); } else start(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && running) { finish(); show('Stopped', 'The page has to stay open during the test.'); } });
+</script>
+</body>
+</html>

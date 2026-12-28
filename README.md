@@ -1,1 +1,34 @@
-# heart-biofeedback
+# Heart biofeedback
+
+Two small web apps for relaxation practice. They run in the phone's browser and use only the phone's own sensors.
+They are not medical devices.
+
+**Camera app** — https://heart-biofeedback.vercel.app
+The front camera reads the pulse from the face. A glass heart beats with it, a ring paces the breath, and the heart's colour and a number show how strongly the pulse follows the breath (resonance).
+
+**Chest app** — https://heart-biofeedback.vercel.app/wave/
+The phone lies on the chest and its motion sensors feel each heartbeat. Sea waves, timed by the heartbeats, pace the breath for ten minutes. The heart turns and takes the colour of the live resonance. At the end there is a score, minute by minute.
+
+## Folders
+
+- `site/` is exactly what is live. To publish, deploy this folder as a static site (on Vercel: project `heart-biofeedback`, root directory `site`).
+  - files at its top: the camera app, built and made small
+  - `site/wave/`: the chest app, plain source (no build step)
+  - `site/chest/`: a 30-second check of whether the phone can feel the heart, and a helper the chest app uses
+- `camera-source/` is the readable source of the camera app.
+- `tools/build.py` builds `camera-source/` into `site/`. It needs Python 3 and Node. Run `python3 tools/build.py`.
+
+## How the readings work
+
+- **Camera app.** `engine.js` turns the colour of the face, frame by frame, into a pulse wave and a heart rate. `resonance.js` reads how far the heart rate rises and falls at the pace of the breathing ring, turns that into a score from 0 to 100, and writes the one line of guidance. `config.js` chooses the camera (`mode: 'face'` or `'finger'`).
+- **Chest app.** `session.js` follows the heartbeat from the gyroscope and accelerometer, counts each breath in heartbeats, makes the sea sound, and scores the session. `app.js` runs the session and the screen. `wave.js` holds the experimental reading of the fine body wave described by Itzhak Bentov.
+
+Resonance here means: the pulse speeds up on the in-breath and slows down on the out-breath, in step with the guide. The score grows with the size of that swing and with how steadily it keeps to the breath.
+
+## Privacy and safety
+
+- Camera pictures and sensor readings stay on the phone. The chest app saves a session file only when "Save data" is tapped.
+- Do not use the chest app with a pacemaker or another implanted heart device: the phone lies on the chest.
+- For relaxation only. If you feel dizzy, breathe normally.
+
+The heart picture and the guiding voice were made with Higgsfield.
