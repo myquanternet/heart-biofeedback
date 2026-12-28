@@ -32,3 +32,8 @@ Resonance here means: the pulse speeds up on the in-breath and slows down on the
 - For relaxation only. If you feel dizzy, breathe normally.
 
 The heart picture and the guiding voice were made with Higgsfield.
+
+## License and credit
+
+Copyright 2026 Arnon Katz. Licensed under the Apache License 2.0 (see `LICENSE`).
+You may use, change and share this code, also commercially. If you pass it on, changed or not, keep the copyright notice and the credit in `NOTICE`.
