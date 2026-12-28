@@ -127,6 +127,7 @@ These are engineering findings. Nearly all come from **simulated signals**. No o
 - The phone must stand still. In simulation the pulse was held 80–87% of the time on a steady phone, and only 9–18% in a moving hand.
 - Searching for the strongest rhythm turned noise into scores of up to 24. Measuring only at the pace of the ring brought that down to 1, and real resonance read the same as before.
 - The cost is that a person who breathes at another pace gets a low score, even if their own rhythm is good. In a five-minute simulation of six breaths a minute, the score was about 69 while the ring also showed six, and 1 when the ring moved to 4.5.
+- Readings from a face sometimes jump to a rate no heart could reach in a second, and a few jumps were enough to hide real resonance. The score now leaves the far ones out and gives the others less weight. In simulated faces with little camera noise, the middle score rose from 5 to 25 for a pulse swing of 5 beats, and from 46 to 70 for a swing of 10. With no swing it stayed at 1, and nine in ten readings were 3 or less. With more camera noise the score is still mostly 1, even when the swing is real, so good light and a still head matter more than the method. Scores from before 28 December 2026 can't be compared with later ones.
 
 **The score is our own.** It joins the size of the pulse swing at the pace of the breath with how steady that swing is:
 

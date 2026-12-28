@@ -4,7 +4,7 @@ Two small web apps for relaxation practice. They run in the phone's browser and 
 They are not medical devices.
 
 **Camera app** — https://heart-biofeedback.vercel.app
-The front camera reads the pulse from the face. A glass heart beats with it, a ring paces the breath, and the heart's colour and a number show how strongly the pulse follows the breath (resonance). A session lasts 5, 10 or 15 minutes, and afterwards it can be saved or shared as a CSV file.
+The front camera reads the pulse from the face. A turning 3D glass heart beats with it, a ring paces the breath, and the heart's colour and a number show how strongly the pulse follows the breath (resonance). A session lasts 5, 10 or 15 minutes, and afterwards it can be saved or shared as a CSV file.
 
 **Chest app** — https://heart-biofeedback.vercel.app/wave/
 The phone lies on the chest and its motion sensors feel each heartbeat. Sea waves, timed by the heartbeats, pace the breath for ten minutes. The heart turns and takes the colour of the live resonance. At the end there is a score, minute by minute.
@@ -35,7 +35,7 @@ The studies behind the apps, what remains unproven, and what we found while buil
 - Do not use the chest app with a pacemaker or another implanted heart device: the phone lies on the chest.
 - For relaxation only. If you feel dizzy, breathe normally.
 
-The heart picture and the guiding voice were made with Higgsfield.
+The 3D heart model was made with Tripo. The heart picture and the guiding voice were made with Higgsfield.
 
 ## License and credit
 
