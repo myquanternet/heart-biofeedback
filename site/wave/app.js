@@ -88,7 +88,7 @@ function guideNow(i) {
   const now = rows[rows.length - 1][0], recent = rows.slice(-2700).filter(r => r[0] > now - 40000), said = c => cues.filter(x => x.cue === c).length, lastCue = cues.length ? cues[cues.length - 1].breath : 0;
   if (recent.length < 1500) return;
   const L = Session.live(recent.slice(-1300), mark.k), B = Session.breath(recent), t = (now - rows[mark.a0][0]) / 1000;
-  const H = follow && follow.locked ? Session.swing(follow.beats.filter(b => b.t > t - 40), breathing()) : null;
+  const H = follow && follow.locked ? Session.swing(Session.recent(rows, mark.a0, follow.beats, t - 40, mark.k), breathing()) : null;
   let cue = null;
   if (!follow || !follow.locked) cue = said('move') < 2 ? 'move' : null; // the heartbeat is lost
   else if (L.moved > 0) cue = said('heavy') < 3 ? 'heavy' : null; // the body moved
@@ -106,7 +106,7 @@ function tint(score) { const s = $('stage').style; s.setProperty('--s', score ==
 function paint() {
   if (!follow.locked) return;
   const at = i => (rows[i][0] - rows[mark.a0][0]) / 1000, now = at(rows.length - 1), from = Math.max(now - 40, at(Math.min(mark.g0, rows.length - 1)));
-  const H = now - from < 30 ? null : Session.swing(follow.beats.filter(b => b.t > from), breathing());
+  const H = now - from < 30 ? null : Session.swing(Session.recent(rows, mark.a0, follow.beats, from, mark.k), breathing());
   if (!H) return;
   mark.now = mark.now == null ? H.score : mark.now + 0.3 * (H.score - mark.now);
   tint(mark.now); (mark.live = mark.live || []).push([Math.round(now), Math.round(H.score)]);

@@ -166,9 +166,9 @@ window.Session = (() => {
   // After the session: every beat is laid over the average of all beats and moved to where it fits best. The live follower
   // times a beat by its strongest bump, and a beat often has two bumps close together; the fit times all beats alike.
   // A beat that does not look like the others is no longer counted as seen.
-  function refine(rows, beats, k) {
+  function refine(rows, beats, k, need = 40) {
     const F = 240, t0 = rows[0][0], N = Math.floor((rows[rows.length - 1][0] - t0) / 1000 * F), seen = beats.filter(b => b.real);
-    if (seen.length < 40) return beats;
+    if (seen.length < need) return beats;
     const pass = (high, fc, x) => { // the same filter run forwards and backwards, so nothing is delayed
       const w = 2 * Math.PI * fc / F, c = Math.cos(w), al = Math.sin(w) / 1.4142, a0 = 1 + al, b1 = (high ? -(1 + c) : 1 - c) / a0, b0 = Math.abs(b1) / 2, a1 = -2 * c / a0, a2 = (1 - al) / a0;
       for (let turn = 0; turn < 2; turn++) {
@@ -199,6 +199,14 @@ window.Session = (() => {
     }
     let n = 0;
     return beats.map(b => b.real ? { t: at[n] / F + LATE, real: fits[n++] >= 0.45 } : b);
+  }
+
+  // The same finer timing during the session, for the last stretch of it: beats from the moment `from` on, told in seconds
+  // since the row at `first`, with the rows they were felt in (and two seconds before, so that the first beat is whole).
+  function recent(rows, first, beats, from, k) {
+    const t0 = rows[first][0]; let i = rows.length - 1; while (i > first && rows[i - 1][0] >= t0 + (from - 2) * 1000) i--;
+    const part = rows.slice(i), off = (part[0][0] - t0) / 1000, own = beats.filter(b => b.t > from);
+    try { return refine(part, own.map(b => ({ t: b.t - off, real: b.real })), k, 20).map(b => ({ t: b.t + off, real: b.real })); } catch (e) { return own; }
   }
 
   // rows of the guided part -> one line of results per minute. ks: sensors for the heartbeat, k: sensor for the wave,
@@ -270,5 +278,5 @@ window.Session = (() => {
     }
   }
   const beat = (ac, to, t, T) => { thump(ac, to, t, 120, 0.17, 0.9); thump(ac, to, t + Math.min(0.34, 0.32 * T), 160, 0.12, 0.5); };
-  return { Follower, Pacer, phase, minutes, live, swing, breath, Sea, beat };
+  return { Follower, Pacer, phase, minutes, recent, live, swing, breath, Sea, beat };
 })();
