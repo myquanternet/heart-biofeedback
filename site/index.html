@@ -116,6 +116,7 @@ background:linear-gradient(to right,hsl(280 82% 56%),hsl(240 82% 60%),hsl(200 82
 .note{margin:0;max-width:340px;font-size:14px;text-align:center;color:var(--text)}
 .note[hidden]{display:none}
 .fine{margin:0;color:var(--muted);font-size:13px;text-align:center}
+#go.is-on ~ .fine .past{display:none}
 .fine a{color:var(--text);white-space:nowrap;display:inline-block;padding:6px 4px}
 </style>
 <section class="panel" id="panel" aria-label="Heart">
@@ -162,13 +163,14 @@ background:linear-gradient(to right,hsl(280 82% 56%),hsl(240 82% 60%),hsl(200 82
 <button type="button" role="radio" aria-checked="false" data-min="15">15 min</button>
 </div>
 <button id="go" type="button">Start</button>
-<p class="fine">For relaxation, not medical use. If you feel dizzy, breathe normally. <a href="/about/#camera">How it works</a></p>
+<p class="fine">For relaxation, not medical use. If you feel dizzy, breathe normally. <a href="/about/#camera">How it works</a> <button type="button" class="past" data-past="camera" hidden></button></p>
 </section>
 </main>
 <script src="config.js"></script>
 <script src="engine.js"></script>
 <script src="resonance.js"></script>
 <script src="heart3d.js"></script>
+<script src="history.js"></script>
 <script src="app.js"></script>
 <script src="sound.js"></script>
 </body>

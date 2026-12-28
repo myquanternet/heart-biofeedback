@@ -124,6 +124,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
 .note{margin:0;max-width:340px;font-size:14px;text-align:center;color:var(--text)}
 .note[hidden]{display:none}
 .fine{margin:0;color:var(--muted);font-size:13px;text-align:center}
+#go.is-on ~ .fine .past{display:none}
 .fine a{color:var(--text);white-space:nowrap;display:inline-block;padding:6px 4px}
 </style>
 <section class="panel" id="panel" aria-label="Heart">
@@ -170,7 +171,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
     <button type="button" role="radio" aria-checked="false" data-min="15">15 min</button>
   </div>
   <button id="go" type="button">Start</button>
-  <p class="fine">For relaxation, not medical use. If you feel dizzy, breathe normally. <a href="/about/#camera">How it works</a></p>
+  <p class="fine">For relaxation, not medical use. If you feel dizzy, breathe normally. <a href="/about/#camera">How it works</a> <button type="button" class="past" data-past="camera" hidden></button></p>
 </section>
 
 </main>
@@ -179,6 +180,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
 <script src="engine.js"></script>
 <script src="resonance.js"></script>
 <script src="heart3d.js"></script>
+<script src="history.js"></script>
 <script>
 (function () {
   'use strict';
@@ -551,8 +553,9 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
   });
   function showResult() {                                     // after a session that has something to show
     if (rows.length < 30) return;
-    var score = mean(2);
-    window.HeartGuide.summary = (spent >= minutes * 60 ? 'Session complete. ' : 'Stopped after ' + mmss(spent) + '. ') +
+    var score = mean(2), whole = spent >= minutes * 60;
+    if (rows.length >= 120) window.SessionHistory.add('camera', { at: madeAt.getTime(), min: whole ? minutes : Math.round(spent / 6) / 10, score: score || null, bpm: mean(1) || null });
+    window.HeartGuide.summary = (whole ? 'Session complete. ' : 'Stopped after ' + mmss(spent) + '. ') +
       (score ? 'Average resonance ' + score + ', pulse ' + mean(1) : 'No steady reading this time');
     $('file').hidden = false;
     try { $('share').hidden = !(navigator.canShare && navigator.canShare({ files: [sessionFile()] })); } catch (e) {}

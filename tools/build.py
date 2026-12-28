@@ -1,9 +1,9 @@
 """Builds the camera app that is served at the root of the site.
 
 Reads the readable source in camera-source/ and writes the small files into site/:
-index.html, app.js, engine.js, resonance.js, heart3d.js, sound.js and config.js. Needs Python 3 and Node (for terser).
+index.html, app.js, engine.js, resonance.js, heart3d.js, history.js, sound.js and config.js. Needs Python 3 and Node (for terser).
 Run from anywhere:  python3 tools/build.py
-The chest app in site/wave/ is plain source and needs no build; it uses the same heart3d.js.
+The chest app in site/wave/ is plain source and needs no build; it uses the same heart3d.js and history.js.
 The shape and surface of the 3D heart, site/heart3d.bin and site/heart3d.webp, are made by tools/heart3d/pack.mjs.
 """
 import re, hashlib, os, shutil, subprocess
@@ -22,7 +22,7 @@ def strip_js(t):
     t=re.sub(r'/\*.*?\*/','',t,flags=re.S)
     return re.sub(r'(?m)(^|[ \t])//.*$','',t)
 def squeeze(t): return '\n'.join(l.strip() for l in t.split('\n') if l.strip())
-m=re.search(r'<script src="config.js"></script>\n<script src="engine.js"></script>\n<script src="resonance.js"></script>\n<script src="heart3d.js"></script>\n<script>\n(.*?)</script>',s,flags=re.S)
+m=re.search(r'<script src="config.js"></script>\n<script src="engine.js"></script>\n<script src="resonance.js"></script>\n<script src="heart3d.js"></script>\n<script src="history.js"></script>\n<script>\n(.*?)</script>',s,flags=re.S)
 head=re.sub(r'/\*.*?\*/','',s[:m.start()],flags=re.S)
 html=squeeze(head)+'\n<script src="config.js"></script>\n<script src="engine.js"></script>\n<script>\n'+squeeze(strip_js(m.group(1)))+'\n</script>\n</body>\n</html>\n'
 engjs=squeeze(strip_js(eng))+'\n'
@@ -30,7 +30,7 @@ assert 'claude' not in html.lower(), 'claude mention left'
 assert '\\' not in html and '\\' not in engjs
 open(out+'index.html','w',encoding='utf-8').write(html)
 open(out+'engine.js','w',encoding='utf-8').write(engjs)
-shutil.copy(src+'config.js',out+'config.js'); shutil.copy(src+'sound.js',out+'sound.js'); shutil.copy(src+'resonance.js',out+'resonance.js'); shutil.copy(src+'heart3d.js',out+'heart3d.js')
+shutil.copy(src+'config.js',out+'config.js'); shutil.copy(src+'sound.js',out+'sound.js'); shutil.copy(src+'resonance.js',out+'resonance.js'); shutil.copy(src+'heart3d.js',out+'heart3d.js'); shutil.copy(src+'history.js',out+'history.js')
 
 # Second step: the scripts are made small with terser (the version is fixed, so the same source always gives the same files).
 d=out; T=os.environ.get('TERSER') or 'npx --yes terser@5.51.4'
@@ -42,9 +42,9 @@ eng=open(d+'engine.js',encoding='utf-8').read(); open(d+'engine.js','w',encoding
 h=open(d+'index.html',encoding='utf-8').read()
 m=re.search(r'<script src="engine.js"></script>\n<script>\n(.*?)</script>',h,flags=re.S)
 open(d+'app.js','w',encoding='utf-8').write(mini(m.group(1)).strip()+'\n')
-h=h[:m.start()]+'<script src="engine.js"></script>\n<script src="resonance.js"></script>\n<script src="heart3d.js"></script>\n<script src="app.js"></script>\n<script src="sound.js"></script>'+h[m.end():]
+h=h[:m.start()]+'<script src="engine.js"></script>\n<script src="resonance.js"></script>\n<script src="heart3d.js"></script>\n<script src="history.js"></script>\n<script src="app.js"></script>\n<script src="sound.js"></script>'+h[m.end():]
 open(d+'index.html','w',encoding='utf-8').write(h)
-for f in ('sound.js','resonance.js','heart3d.js'):
+for f in ('sound.js','resonance.js','heart3d.js','history.js'):
     c=open(d+f,encoding='utf-8').read(); open(d+f,'w',encoding='utf-8').write(mini(c).strip()+'\n')
-for f in ('sound.js','resonance.js','heart3d.js','index.html','app.js','engine.js','config.js','heart.webp'):
+for f in ('sound.js','resonance.js','heart3d.js','history.js','index.html','app.js','engine.js','config.js','heart.webp'):
     raw=open(d+f,'rb').read(); print(f,len(raw),'bytes sha1',hashlib.sha1(raw).hexdigest(),'backslashes',raw.count(b'\\') if f!='heart.webp' else '-')

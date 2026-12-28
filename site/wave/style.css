@@ -33,9 +33,16 @@ button{appearance:none;border:0;border-radius:999px;background:var(--calm);color
 :focus-visible{outline:2px solid var(--text);outline-offset:3px}
 #ask{display:flex;gap:14px}
 #ask button{padding:18px 44px}
-#len{display:flex;gap:8px;width:100%;max-width:340px}
-#len button{flex:1;padding:12px 8px;font-size:16px;background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
-#len button[aria-checked="true"]{background:var(--line);color:var(--text)}
+.pick{display:flex;gap:8px;width:100%;max-width:340px}
+.pick button{flex:1;padding:12px 8px;font-size:16px;background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line)}
+.pick button[aria-checked="true"]{background:var(--line);color:var(--text)}
+#more{width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;gap:12px}
+#more .pick{max-width:none}
+#more .pick button{padding:12px 6px;font-size:15px;line-height:1.15}
+#more textarea{width:100%;resize:vertical;border:1.5px solid var(--line);border-radius:14px;background:#17141d;color:var(--text);font:inherit;padding:10px 12px}
+#see{margin-top:6px}
+body.run .past,#ask:not([hidden]) ~ .past,#more:not([hidden]) ~ .past{display:none}
+body:has(#more:not([hidden])) #stage{display:none}
 #save{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1.5px #5b4f78;padding:15px 36px;font-size:18px}
 /* our heart above one moving wave: violet before the session (the goal), then turning, in the colour of the live resonance */
 #stage{--h:280;--d:min(62vw,260px,34vh);width:100%;max-width:480px;flex:none;display:flex;flex-direction:column;align-items:center;position:relative;transition:--h .3s linear,--s .3s linear}

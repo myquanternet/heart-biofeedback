@@ -32,6 +32,7 @@ The studies behind the apps, what remains unproven, and what we found while buil
 ## Privacy and safety
 
 - Camera pictures and sensor readings stay on the phone. A session file is made only when the person taps "Save data" (chest app), or "Save file" or "Share" (camera app).
+- "Your sessions" (`history.js`) keeps a short list of past sessions, with the answers given in the chest app, only in the browser's own storage. It can be saved as a file or deleted there.
 - Do not use the chest app with a pacemaker or another implanted heart device: the phone lies on the chest.
 - For relaxation only. If you feel dizzy, breathe normally.
 

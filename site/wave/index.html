@@ -44,18 +44,29 @@
 <div id="best"></div><canvas id="c1"></canvas>
 </div>
 <div id="ask" hidden><button id="yes">Yes</button><button id="no">No</button></div>
-<div id="len" role="radiogroup" aria-label="Session length">
+<div id="more" hidden>
+<label for="note">What did you notice? One detail is enough.</label>
+<textarea id="note" rows="3" maxlength="500"></textarea>
+<p id="qSelf">Did it come by itself?</p>
+<div class="pick" data-key="itself" role="radiogroup" aria-labelledby="qSelf"><button role="radio" aria-checked="false">By itself</button><button role="radio" aria-checked="false">I steered it</button><button role="radio" aria-checked="false">Not sure</button></div>
+<p id="qWhen">When was it?</p>
+<div class="pick" data-key="when" role="radiogroup" aria-labelledby="qWhen"><button role="radio" aria-checked="false">During the waves</button><button role="radio" aria-checked="false">In the quiet after</button><button role="radio" aria-checked="false">Not sure</button></div>
+<button id="see">See your score</button>
+</div>
+<div id="len" class="pick" role="radiogroup" aria-label="Session length">
 <button role="radio" aria-checked="false" data-min="5">5 min</button>
 <button role="radio" aria-checked="true" data-min="10">10 min</button>
 <button role="radio" aria-checked="false" data-min="15">15 min</button>
 </div>
 <button id="go">Start</button>
 <button id="save" hidden>Save data</button>
+<button class="past" data-past="chest" hidden></button>
 <p id="info">Do not use with a pacemaker or other implanted heart device. For relaxation, not medical use. If you feel dizzy, breathe normally.</p>
 <script src="/chest/check.js"></script>
 <script src="wave.js"></script>
 <script src="session.js"></script>
 <script src="/heart3d.js"></script>
+<script src="/history.js"></script>
 <script src="app.js"></script>
 <script>document.querySelectorAll(".pic").forEach(window.Heart3D)</script>
 </body>
