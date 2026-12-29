@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
-const SETTLE = 14, REST = 31, SEA = 0.28;
-const A0 = SETTLE + 5, A1 = A0 + REST, G0 = A1 + 14.5;
+const SETTLE = 14, REST = 31, SEA = 0.28, TONE = 0.2;
+const A0 = SETTLE + 7.5, A1 = A0 + REST, G0 = A1 + 14.5;
 // The chosen length is the whole session, quiet parts included: the breathing with the waves (G0 to G1) takes what they leave.
 const LENGTHS = [5, 10, 15];
 let minutes = 10, G1, B0, B1;
@@ -10,37 +10,17 @@ function setLength(m) {
   for (const b of document.querySelectorAll('#len button')) b.setAttribute('aria-checked', +b.dataset.min === m);
 }
 setLength(minutes);
-const GUIDE = 'https://d2ol7oe51mr4n9.cloudfront.net/user_31gD2ozh82w9IncsJufZdRaVCuj/7d6c140f-7530-4707-b868-08b6f9b46c74.mp3';
-// each line: where it starts in the recording, how long it is, and its words in case the recording cannot be loaded
-const LINES = {
-  lie: [0, 4.5, 'Lie on your back, and rest the phone on your chest.'], normal: [4.68, 2.2, 'Breathe as you normally do.'],
-  waves: [7.07, 10.4, 'Now follow the waves. Breathe in as the wave rises, and out as it falls. Softly, into your belly.'],
-  loosen: [17.66, 4.2, 'Loosen your jaw, your shoulders, and your hands.'], quiet: [22.04, 6.3, 'Now let your breath go quiet, by itself.'],
-  heavy: [28.51, 5.8, 'Let your body be heavy, and still.'], move: [45.85, 4, 'Move the phone a little closer to the middle of your chest.'],
-  letgo: [56.72, 4.3, 'With each breath out, let go a little more.'], follows: [61.16, 5.7, 'Good. Your heart is following your breath. Stay with it.'],
-  deeper: [67.11, 5.9, 'Breathe a little deeper, slowly, into your belly.']
-};
-let ac, out, lock, timer, rows = [], on = false, mark = {}, running = false, gotEvent = false, sea = null, voice, follow = null, pace = null, sounded = [], cues = [], facts = {}, answers = {}, begun = 0;
-const log = window.__log = [], guide = fetch(GUIDE).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
-function beep(times) {
-  for (let i = 0; i < times; i++) {
-    const s = ac.currentTime + 0.05 + i * 0.45, o = ac.createOscillator(), g = ac.createGain();
-    o.frequency.value = 880; o.connect(g); g.connect(out);
-    g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.6, s + 0.02); g.gain.setValueAtTime(0.6, s + 0.25); g.gain.linearRampToValueAtTime(0, s + 0.3);
-    o.start(s); o.stop(s + 0.32);
-  }
-  log.push('beep' + times);
+let ac, room, lock, timer, rows = [], on = false, mark = {}, running = false, gotEvent = false, sea = null, script = null, follow = null, pace = null, sounded = [], cues = [], facts = {}, answers = {}, begun = 0;
+const log = window.__log = [];
+function bowl(times) { for (let i = 0; i < times; i++) room.bowl(330 - 66 * i, 0.3, 1.6 * i); log.push('bowl' + times); }
+// The breathing sound: tones that climb and sink, or the sea waves of version 1. turn() is told of each change of breath, level() of every heartbeat.
+function startGuide() {
+  const kind = Calm.get('guide'); mark.guide = kind; if (kind === 'off') return;
+  if (kind === 'sea') { const w = Session.Sea(ac, room.bed, SEA); sea = { turn() {}, level: w.set, stop: w.stop }; }
+  else { const w = Calm.Tone(ac, room.bed, TONE); sea = { turn: w.turn, level() {}, stop: w.stop }; }
 }
-function startSea() { sea = Session.Sea(ac, out, SEA); }
-function stopSea() { if (sea) sea.stop(); sea = null; }
-async function say(line) {
-  log.push(line);
-  const b = await voice; if (!running) return;
-  if (!b) { try { const u = new SpeechSynthesisUtterance(LINES[line][2]); u.lang = 'en-GB'; u.rate = 0.85; u.volume = 0.8; speechSynthesis.speak(u); } catch (e) {} return; }
-  const src = ac.createBufferSource(), g = ac.createGain(), [from, len] = LINES[line], t = ac.currentTime;
-  src.buffer = b; g.gain.setValueAtTime(1.3, t); g.gain.setValueAtTime(1.3, t + len - 0.15); g.gain.linearRampToValueAtTime(0, t + len);
-  src.connect(g); g.connect(out); src.start(t, from, len);
-}
+function stopGuide() { if (sea) sea.stop(); sea = null; }
+function say(line, vol) { log.push(line); room.say(line, vol); }
 function onMotion(e) {
   const a = e.accelerationIncludingGravity, r = e.rotationRate || {};
   if (!a || a.x == null) return;
@@ -57,8 +37,10 @@ function startHeart() {
   follow = Session.Follower(mark.ks, (wait, T, real) => {
     if (!live) return;
     const late = (performance.now() - rows[rows.length - 1][0]) / 1000 + Math.min(0.35, ac.outputLatency || ac.baseLatency || 0), w = Math.max(0.005, wait - Math.max(0, Math.min(0.5, late)));
-    Session.beat(ac, out, ac.currentTime + w, T);
-    sounded.push([Math.round(performance.now() + w * 1000), Math.round(T * 1000), real ? 1 : 0]);
+    if (mark.heart) { // only for those who asked to hear it
+      Session.beat(ac, room.bed, ac.currentTime + w, T, 0.4);
+      sounded.push([Math.round(performance.now() + w * 1000), Math.round(T * 1000), real ? 1 : 0]);
+    }
     if (pace) pace.beat((rows[rows.length - 1][0] - rows[mark.a0][0]) / 1000 + wait, T);
   });
   for (const r of rows.slice(mark.a0)) follow.push(r);
@@ -68,37 +50,42 @@ function startHeart() {
 const clock = () => (performance.now() - rows[mark.a0][0]) / 1000;
 // where in the breathing a moment falls, from the waves that have been played so far
 const breathing = () => Session.phase(pace.starts, pace.cycle);
-// From the first wave on, the breath is counted in heartbeats: the sea rises for some beats and falls for some more,
-// and the words on the screen turn with it. If the heartbeat is lost, the waves keep their last pace.
+// From the first breath on, the breathing is counted in heartbeats, which no longer have to be heard. It starts at about eight
+// seconds a breath and grows to ten over two minutes, so nobody has to slow down at once. If the heartbeat is lost, the last pace is kept.
 function startBreath() {
-  const until = clock() + G1 - G0;
-  pace = Session.Pacer(clock(), follow.period || 1, (turn, at, level, ease, i) => {
-    const wait = Math.max(0.005, at - clock() - Math.min(0.35, ac.outputLatency || ac.baseLatency || 0));
-    sea.set(level, ac.currentTime + wait, ease);
+  const from = clock(), until = from + G1 - G0;
+  script = Calm.Script(minutes > 5 ? 2 : 1, guideNow);
+  pace = Session.Pacer(from, follow.period || 1, (turn, at, level, ease, i, len) => {
+    const wait = Math.max(0.005, at - clock() - Math.min(0.35, ac.outputLatency || ac.baseLatency || 0)), t = ac.currentTime + wait;
+    if (follow) follow.cycle = pace ? pace.cycle : 8;
+    if (sea) { sea.level(level, t, ease); if (turn) sea.turn(turn, t, len); }
     if (turn) setTimeout(() => {
       if (!pace) return;
-      $('title').textContent = turn === 'in' ? 'Breathe in' : 'Breathe out';
-      if (turn === 'out') { if (i === 2) say('loosen'); else if (i >= 7 && i % 5 === 2 && at < until - 20) guideNow(i); }
+      $('title').textContent = turn === 'in' ? 'Breathe in' : 'Breathe out'; $('text').textContent = '';
+      const line = at < until - 9 && script(turn, i, at > from + 0.6 * (until - from)); if (line) say(line);
     }, wait * 1000);
-  });
+  }, t => 8 + 2 * Math.min(1, (t - from) / 120));
   mark.starts = pace.starts; mark.turns = pace.turns; mark.counts = pace.counts;
 }
-// every fifth breath: look at the last forty seconds and say the one thing that would help resonance most, or nothing
-function guideNow(i) {
-  const now = rows[rows.length - 1][0], recent = rows.slice(-2700).filter(r => r[0] > now - 40000), said = c => cues.filter(x => x.cue === c).length, lastCue = cues.length ? cues[cues.length - 1].breath : 0;
-  if (recent.length < 1500) return;
+// Looks at the last forty seconds and picks the one line that would help most, or nothing. Nothing it says is a correction:
+// feeling watched or marked is the opposite of rest. urgent: only when the heartbeat is lost.
+function guideNow(i, urgent) {
+  const said = c => cues.filter(x => x.cue === c).length, lastCue = cues.length ? cues[cues.length - 1].breath : -99;
+  const lost = !follow || !follow.locked;
+  if (urgent) { if (!lost || said('move') > 1 || i - lastCue < 8) return null; cues.push({ breath: i, cue: 'move' }); return 'move'; }
+  const now = rows[rows.length - 1][0], recent = rows.slice(-2700).filter(r => r[0] > now - 40000);
+  if (recent.length < 1500 || lost) return null;
   const L = Session.live(recent.slice(-1300), mark.k), B = Session.breath(recent), t = (now - rows[mark.a0][0]) / 1000;
-  const H = follow && follow.locked ? Session.swing(Session.recent(rows, mark.a0, follow.beats, t - 40, mark.k), breathing()) : null;
+  const H = Session.swing(Session.recent(rows, mark.a0, follow.beats, t - 40, mark.k), breathing());
   let cue = null;
-  if (!follow || !follow.locked) cue = said('move') < 2 ? 'move' : null; // the heartbeat is lost
-  else if (L.moved > 0) cue = said('heavy') < 3 ? 'heavy' : null; // the body moved
-  else if (B.depth > 0.15 && B.r > 0.6 && Math.abs(B.period / pace.cycle - 1) > 0.2) cue = said('waves') < 2 ? 'waves' : null; // breathing at another pace than the waves
+  if (L.moved > 0) cue = said('heavy') < 3 ? 'heavy' : null; // the body moved
+  else if (B.depth > 0.15 && B.r > 0.6 && Math.abs(B.period / pace.cycle - 1) > 0.2) cue = said('again') < 3 ? 'again' : null; // breathing at another pace than the sound
   else if (H && H.score > Math.max(45, (mark.best || 0) + 8)) { cue = said('follows') < 3 ? 'follows' : null; mark.best = H.score; } // resonance is rising
   else if (H && H.swing < 3 && said('deeper') < 2) cue = 'deeper'; // the pulse hardly moves with the breath
-  else if (i - lastCue >= 15) cue = 'letgo';
-  if (cue && cues.length && cues[cues.length - 1].cue === cue && i - lastCue < 15) cue = null;
+  if (cue && cues.length && cues[cues.length - 1].cue === cue && i - lastCue < 12) cue = null;
   mark.looks = (mark.looks || []).concat([[i, H && Math.round(H.score), H && +H.swing.toFixed(1), L.moved, +B.depth.toFixed(2), +B.period.toFixed(1), +B.r.toFixed(2), cue]]);
-  if (cue) { cues.push({ breath: i, cue }); say(cue); }
+  if (cue) cues.push({ breath: i, cue });
+  return cue;
 }
 // the heart on the stage: grey until there is a reading, then from red (low) to violet (the goal)
 function tint(score) { const s = $('stage').style; s.setProperty('--s', score == null ? '0%' : '85%'); if (score != null) s.setProperty('--h', Math.round(2.8 * score)); }
@@ -133,32 +120,33 @@ function finish(quiet) {
   clearInterval(timer); running = false; on = false; follow = null; pace = null; window.removeEventListener('devicemotion', onMotion);
   if (lock) { lock.release().catch(() => {}); lock = null; }
   document.body.classList.remove('run');
-  if (quiet) { tint(100); stopSea(); out.disconnect(); try { speechSynthesis.cancel(); } catch (e) {} }
-  $('big').hidden = true; $('len').hidden = !quiet; $('go').textContent = 'Try again';
+  if (quiet) { tint(100); stopGuide(); room.close(); }
+  $('big').hidden = true; $('len').hidden = $('sound').hidden = !quiet; $('go').textContent = 'Try again';
 }
 async function start() {
-  ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); out = ac.createDynamicsCompressor(); out.connect(ac.destination);
-  voice = voice || guide.then(b => b && ac.decodeAudioData(b)).catch(() => null);
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); if (room) room.close(); room = Calm.Room(ac);
+  if (Calm.get('voice') !== 'off') Calm.load(ac, Calm.get('voice'));
   if (!window.DeviceMotionEvent) return show('This device has no motion sensor', 'Open this page on a phone.');
   if (DeviceMotionEvent.requestPermission) {
     let ok = 'denied'; try { ok = await DeviceMotionEvent.requestPermission(); } catch (e) {}
     if (ok !== 'granted') return show('Motion access is off', 'Allow motion sensors for this site in your browser, then reload the page.');
   }
   try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}
-  running = true; gotEvent = false; rows = []; mark = { minutes }; sounded = []; cues = []; facts = {}; answers = {}; $('len').hidden = $('save').hidden = $('intro').hidden = $('ask').hidden = $('more').hidden = true; begun = Date.now(); document.body.classList.remove('done'); document.body.classList.add('run'); tint(null); scrollTo(0, 0); $('heart').hidden = $('bentov').hidden = $('mins').hidden = true; $('big').hidden = false; $('go').textContent = 'Stop';
+  running = true; gotEvent = false; rows = []; mark = { minutes, version: 2, voice: Calm.get('voice'), heart: Calm.get('heart') === 'on' }; sounded = []; cues = []; facts = {}; answers = {}; $('len').hidden = $('sound').hidden = $('save').hidden = $('intro').hidden = $('ask').hidden = $('more').hidden = true; begun = Date.now(); document.body.classList.remove('done'); document.body.classList.add('run'); tint(null); scrollTo(0, 0); $('heart').hidden = $('bentov').hidden = $('mins').hidden = true; $('big').hidden = false; $('go').textContent = 'Stop';
   window.addEventListener('devicemotion', onMotion);
-  show('Lie down, phone on your chest', 'Listen for the voice.'); say('lie');
+  show('Lie down, phone on your chest', 'There is nothing to get right.'); say('lie');
   const steps = [
     [3, () => { if (!gotEvent) { finish(true); show('No motion readings', 'This browser is not sharing the motion sensor. Try Chrome or Safari on a phone.'); } }],
-    [SETTLE, () => { beep(1); show('Breathe normally', 'Stay still.'); }],
-    [SETTLE + 0.8, () => say('normal')],
+    [7, () => say('arrive')],
+    [SETTLE, () => { bowl(1); show('Breathe normally', 'Stay still.'); }],
+    [SETTLE + 1.5, () => say('normal')],
     [A0, () => { on = true; mark.a0 = rows.length; }],
-    [A1, () => { mark.a1 = rows.length; show('Follow the waves', 'In through the nose as the wave rises. Out slowly as it falls. Keep it soft, in the belly.'); say('waves'); }]
+    [A1, () => { mark.a1 = rows.length; show('Breathe with the sound', 'In as it rises. Out as it falls. Softly, into the belly.'); say('tones'); }]
   ];
-  steps.push([G0, () => { mark.g0 = rows.length; startSea(); startHeart(); startBreath(); }]);
-  steps.push([G1, () => { mark.g1 = rows.length; follow = null; pace = null; stopSea(); show('Let your breath go quiet', 'Stop counting. Stay still.'); say('quiet'); }]);
+  steps.push([G0, () => { mark.g0 = rows.length; startGuide(); startHeart(); startBreath(); }]);
+  steps.push([G1, () => { mark.g1 = rows.length; follow = null; pace = null; stopGuide(); show('Let your breath be', 'Stay still for a moment.'); say('quiet'); }]);
   steps.push([B0, () => { mark.b0 = rows.length; }]);
-  steps.push([B1, () => { finish(false); beep(2); ask(); }]);
+  steps.push([B1, () => { finish(false); bowl(2); setTimeout(() => { if (!running) say('end'); }, 3200); ask(); }]);
   const t0 = performance.now(); let next = 0, look = 0;
   timer = setInterval(() => {
     const s = (performance.now() - t0) / 1000, left = Math.max(0, Math.ceil(B1 - s));
@@ -170,7 +158,7 @@ async function start() {
 }
 function result() {
   const guided = rows.slice(mark.g0, mark.g1), r = Math.round, mid = a => a.slice().sort((p, q) => p - q)[a.length >> 1];
-  $('len').hidden = false; $('save').hidden = rows.length < 600; document.body.classList.add('done'); scrollTo(0, 0);
+  $('len').hidden = $('sound').hidden = false; $('save').hidden = rows.length < 600; document.body.classList.add('done'); scrollTo(0, 0);
   if (guided.length < 1200) return show('Too few readings', 'Keep the screen on and this page open during the session.');
   const off = (rows[mark.g0][0] - rows[mark.a0][0]) / 1000, S = (mark.starts || []).map(t => t - off), U = (mark.turns || []).map(t => t - off);
   const M = window.__minutes = Session.minutes(guided, mark.ks, mark.k, Session.phase(S, 10)), ok = M.map((m, i) => m && { i, ...m }).filter(Boolean);
@@ -194,11 +182,11 @@ function result() {
   row('b1', r(mid(ok.map(m => m.swing))) + ' bpm', 'Rise and fall with each breath');
   row('b2', r(100 * mid(ok.map(m => m.steady))) + '%', 'How closely it keeps to the breath');
   row('b3', r(ok[0].bpm) + ' → ' + r(ok[ok.length - 1].bpm) + ' bpm', 'First and last minute');
-  row('b5', hrv ? r(hrv) + ' ms' : 'Not clear', hrv ? 'Half a minute before the waves. Rough: compare weeks, not days' : 'Too few beats were timed well enough');
+  row('b5', hrv ? r(hrv) + ' ms' : 'Not clear', hrv ? 'Half a minute before the guided breathing. Rough: compare weeks, not days' : 'Too few beats were timed well enough');
   row('b4', wave, 'Experimental: probably too fine for this phone to see');
   $('heart').hidden = $('bentov').hidden = $('mins').hidden = false;
   line('m1', 'v1', M, 'score', 30, '', '#b79bff');
-  $('best').textContent = 'Minute ' + (top.i + 1) + ', your strongest: the waves (shaded) and your pulse (line)';
+  $('best').textContent = 'Minute ' + (top.i + 1) + ', your strongest: the guide (shaded) and your pulse (line)';
   pulse($('c1'), M.beats, top.i, S, U);
 }
 function row(id, value, note) { const d = $(id), n = document.createElement('small'); d.textContent = value; n.textContent = note; d.append(n); }
@@ -243,7 +231,7 @@ async function zip(name, text) {
 }
 $('save').onclick = async () => {
   const t0 = rows[0][0], b = $('save'); b.disabled = true;
-  const text = JSON.stringify({ version: 8, saved: new Date().toISOString(), columns: 'ms,ax,ay,az,gx,gy,gz', mark, cues, facts, answers, sounded: sounded.map(x => [Math.round(x[0] - t0), x[1], x[2]]), rows: rows.map(r => r.map((v, i) => i ? +v.toFixed(3) : +(v - t0).toFixed(1))) });
+  const text = JSON.stringify({ version: 9, saved: new Date().toISOString(), columns: 'ms,ax,ay,az,gx,gy,gz', mark, cues, facts, answers, sounded: sounded.map(x => [Math.round(x[0] - t0), x[1], x[2]]), rows: rows.map(r => r.map((v, i) => i ? +v.toFixed(3) : +(v - t0).toFixed(1))) });
   const a = document.createElement('a'); a.href = URL.createObjectURL(await zip('session.json', text)); a.download = 'body-wave-' + new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-') + '.zip';
   document.body.append(a); a.click(); a.remove(); b.disabled = false; b.textContent = 'Saved to downloads'; setTimeout(() => { b.textContent = 'Save data'; }, 4000);
 };
@@ -257,3 +245,4 @@ $('see').onclick = () => { const note = $('note').value.trim(); if (note) answer
 $('yes').onclick = () => answer(true); $('no').onclick = () => answer(false);
 $('go').onclick = () => { if (running) { finish(true); show('Stopped', 'Tap Try again when you are ready.'); } else start(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && running) { finish(true); show('Stopped', 'The page has to stay open during the test.'); } });
+Calm.settings($('sound'), { voice: ['deep', 'warm'], guide: ['tone', 'sea'], heart: ['off', 'on'] });

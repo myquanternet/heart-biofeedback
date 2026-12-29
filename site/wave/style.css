@@ -72,3 +72,5 @@ body:has(#intro:not([hidden])) #stage{--d:min(54vw,220px,26vh)}
 .pic.is-3d img{display:none}
 .pic canvas{height:100%;margin:0}
 body.run #live.is-3d{animation:none}
+#sound{background:transparent;color:var(--text);font-size:17px;padding:10px 20px}
+body.run #sound{display:none}

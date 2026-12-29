@@ -225,6 +225,11 @@
       return locked && shown ? 1 - shown / 100 : null;
     },
     summary: '',                                                   // said in place of the first instruction after a session
+    /* Which part of the breath the ring is in, how long that part is and how much of it is left, in seconds. */
+    turn: function (ms) {
+      var T = 60 / pace, at = ((((ms - t0) / 1000) % T) + T) % T, up = at < 0.4 * T;
+      return { kind: up ? 'in' : 'out', len: up ? 0.4 * T : 0.6 * T, left: up ? 0.4 * T - at : T - at };
+    },
     now: function (ms) { return { score: shown, swing: r ? r.amp : 0, pace: pace, breath: ringAt(ms) }; },
     info: function () { return r; }
   };

@@ -32,10 +32,10 @@ window.Session = (() => {
       const top = Math.max(...pk.map(L => ac[L])), L = pk.find(p => ac[p] >= 0.8 * top);
       return { T: L / FS, r: ac[L] };
     }
-    // the pulse speeds up and slows down with the ten-second breath: fit that rhythm to the last real beats, then look one beat ahead
+    // the pulse speeds up and slows down with the breath (cycle, in seconds): fit that rhythm to the last real beats, then look one beat ahead
     function coming() {
       const near = hist.filter(h => Math.abs(h[1] / T - 1) < 0.3); if (near.length < 10) return last + T;
-      const w = 2 * Math.PI / 10, A = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+      const w = 2 * Math.PI / me.cycle, A = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
       for (const [t, g] of near) { const u = [1, Math.cos(w * t), Math.sin(w * t)], q = Math.exp((t - last) / 12); for (let i = 0; i < 3; i++) { for (let j = 0; j < 3; j++) A[i][j] += q * u[i] * u[j]; A[i][3] += q * u[i] * g; } }
       for (let i = 1; i < 3; i++) A[i][i] += 0.3;
       for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (j !== i) { const f = A[j][i] / A[i][i]; for (let c = i; c < 4; c++) A[j][c] -= f * A[i][c]; }
@@ -76,7 +76,8 @@ window.Session = (() => {
       pred = coming();
       if (onBeat) onBeat(pred - LATE - n / FS, T, real);
     }
-    return {
+    const me = {
+      cycle: 10,
       push(row) {
         if (t0 === null) t0 = row[0];
         const t = (row[0] - t0) / 1000;
@@ -93,6 +94,7 @@ window.Session = (() => {
       },
       get locked() { return T > 0; }, get period() { return T; }, get sensor() { return on.k; }, beats
     };
+    return me;
   }
 
   // least squares: the weights that make the given curves add up to the last column as nearly as possible
@@ -115,23 +117,24 @@ window.Session = (() => {
       return i + (t - starts[i]) / (i < n - 1 ? starts[i + 1] - starts[i] : i ? starts[i] - starts[i - 1] : guess);
     };
   }
-  // The breath, counted in heartbeats: about ten seconds, four parts in and six parts out. beat() is told of every
+  // The breath, counted in heartbeats: about ten seconds unless goal says otherwise, four parts in and six parts out. beat() is told of every
   // heartbeat just before it happens; tick() keeps counting at the last pace when the heartbeat is lost. For every beat
-  // on(turn, at, level, ease, breath) is called once: turn is 'in' or 'out' when the breath turns there, and level is how
-  // high the wave should be one beat later.
-  function Pacer(start, T, on) {
+  // on(turn, at, level, ease, breath, len) is called once: turn is 'in' or 'out' when the breath turns there, and level is how
+  // high the wave should be one beat later; len is how many seconds this in-breath or out-breath will take. goal(at) is the length
+  // of breath to aim for, in seconds.
+  function Pacer(start, T, on, goal = () => 10) {
     let N = 0, inn = 0, j = 0, last = start - 0.5 * T, mean = T; const starts = [], turns = [], counts = [];
     function step(at, period) {
       T = period; last = at; let turn = null;
       if (j === 0) {
         // the length of a beat is taken over the whole breath that just ended, so the rise and fall inside a breath do not sway it
         if (starts.length) mean = (at - starts[starts.length - 1]) / N;
-        if (Math.abs(N * mean - 10) > 0.75) N = Math.min(16, Math.max(8, Math.round(10 / mean)));
+        const want = goal(at); if (Math.abs(N * mean - want) > 0.75) N = Math.min(16, Math.max(6, Math.round(want / mean)));
         inn = Math.round(0.4 * N); starts.push(at); counts.push(N); turn = 'in';
       } else if (j === inn) { turns.push(at); turn = 'out'; }
       const x = j < inn ? (j + 1) / inn : 1 - (j + 1 - inn) / (N - inn);
       j = (j + 1) % N;
-      on(turn, at, x * x * (3 - 2 * x), 0.45 * T, starts.length - 1);
+      on(turn, at, x * x * (3 - 2 * x), 0.45 * T, starts.length - 1, (turn === 'in' ? inn : N - inn) * T);
     }
     return {
       beat(at, period) { if (at > last + 0.5 * T) step(at, period); },
@@ -277,7 +280,7 @@ window.Session = (() => {
       o.connect(g); g.connect(to); o.start(t); o.stop(t + len + 0.02);
     }
   }
-  const beat = (ac, to, t, T) => { thump(ac, to, t, 120, 0.17, 0.9); thump(ac, to, t + Math.min(0.34, 0.32 * T), 160, 0.12, 0.5); };
+  const beat = (ac, to, t, T, vol = 1) => { thump(ac, to, t, 120, 0.17, 0.9 * vol); thump(ac, to, t + Math.min(0.34, 0.32 * T), 160, 0.12, 0.5 * vol); };
   /* Heart rate variability (RMSSD, in ms) between two moments, in seconds from the first row: how much one gap between beats
      differs from the next. One beat timed by the wrong bump would spoil it, so the beats are timed twice, by rotation and by
      acceleration. A gap counts only if both agree within 20 ms and it lies within 15% of the gaps around it. Below 15 pairs of

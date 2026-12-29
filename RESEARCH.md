@@ -1,6 +1,6 @@
 # Research behind the apps
 
-What is known, what is only an idea, and what we found while building. Last updated 28 December 2026.
+What is known, what is only an idea, and what we found while building. Last updated 29 December 2026.
 
 This page is background for a relaxation tool. It is not medical advice, and neither app is a medical device.
 
@@ -105,7 +105,21 @@ Listed in our notes but not read: [Hori 1985](https://pubmed.ncbi.nlm.nih.gov/40
 
 **For the apps:** the chest app asks one yes/no question after each session. That records an experience. It cannot confirm a sleep stage or say when it happened. A falling pulse is a possible clue, not a detector.
 
-## 5. Measuring with a phone
+## 5. Sound and guidance (version 2)
+
+Some users said that hearing their heartbeat made them tense, and that the waves did not make clear when to breathe in or out.
+
+| Study | What it found | Limits | Checked |
+|---|---|---|---|
+| Ehlers et al. 1988, *Behaviour Research and Therapy* 26(1), 1–11 | 25 people with panic disorder and 25 without heard a tone with every heartbeat. When the tones falsely sped up, the patients who believed them grew more anxious. While the tones were true, the groups did not differ | Old and small. It shows that a heartbeat that seems to speed up can frighten some people, not that hearing one's true heartbeat does | Summary |
+| [Elliott et al. 2004](https://pmc.ncbi.nlm.nih.gov/articles/PMC8109322) | A trial of slow breathing with a device that plays two different tones, one for the in-breath and one for the out-breath | It tested blood pressure, not which sound is easiest to follow | Summary |
+| [Oneda et al. 2010](https://www.nature.com/articles/hr201074) | 27 people with mild high blood pressure. Slow breathing led by a device's sounds lowered sympathetic nerve activity, and calm music did not | Small, and one session | Summary |
+
+**For the apps:** the heartbeat is silent unless the person turns it on. In-breath and out-breath are two different sounds, so either can be recognised at any moment. The voice names each breath at first and then steps back. That this is calmer is **our expectation, from users' comments. It has not been tested.** A fair test is to let the same people try both versions in random order and ask how tense they feel before and after.
+
+**Still to check on a real phone:** a phone's speaker shakes the phone a little. The breathing sound has nothing below about 190 Hz to keep this small, but its effect on the heartbeat reading has not been measured.
+
+## 6. Measuring with a phone
 
 | Study | What it found | Limits | Checked |
 |---|---|---|---|
@@ -116,7 +130,7 @@ Listed in our notes but not read: [Hori 1985](https://pubmed.ncbi.nlm.nih.gov/40
 
 The camera app uses the plane-orthogonal-to-skin method (Wang et al. 2017) to cancel changes of light. We did not reopen that paper for this page.
 
-## 6. What we found while building
+## 7. What we found while building
 
 These are engineering findings. Nearly all come from **simulated signals**. No one has compared the apps with an ECG.
 
@@ -138,13 +152,13 @@ These are engineering findings. Nearly all come from **simulated signals**. No o
 
 It is not a recognised medical measure. Use it to compare a person with themselves, not with others: the natural swing differs between people and usually shrinks with age.
 
-## 7. Safety
+## 8. Safety
 
 - Do not put a phone on the chest with a pacemaker or another implanted heart device. The [FDA](https://www.fda.gov/radiation-emitting-products/cell-phones/magnets-cell-phones-and-smart-watches-may-affect-pacemakers-and-other-implanted-medical-devices) advises keeping phones at least 15 cm (six inches) away.
 - Breathe softly. Do not hold or force the breath. If you feel dizzy, breathe normally.
 - Never use the apps while driving or wherever falling asleep would be dangerous.
 
-## 8. Open questions, and how to test them
+## 9. Open questions, and how to test them
 
 1. **Are the readings right?** Record a session together with an ECG chest strap, and compare beat times and pulse swing. This comes first, because everything else rests on it.
 2. **Does feedback add anything?** Compare three kinds of session in random order: normal breathing, a fixed slow pace, and the adaptive guide. Fincham et al. show why a good comparison matters.

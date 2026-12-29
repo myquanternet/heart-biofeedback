@@ -27,7 +27,7 @@
 <div id="big" hidden></div>
 <p id="text"></p>
 <div id="intro">
-<p>Bring your heart and your breath into one rhythm. Lie on your back, phone flat on your chest, volume up, and follow the voice.</p>
+<p>Bring your heart and your breath into one rhythm. Lie on your back, phone flat on your chest, and let the voice guide you. Earphones or a low volume are fine.</p>
 <p><a href="/about/#chest">How it works</a></p>
 </div>
 <div id="bentov" hidden>
@@ -51,7 +51,7 @@
 <p id="qSelf">Did it come by itself?</p>
 <div class="pick" data-key="itself" role="radiogroup" aria-labelledby="qSelf"><button role="radio" aria-checked="false">By itself</button><button role="radio" aria-checked="false">I steered it</button><button role="radio" aria-checked="false">Not sure</button></div>
 <p id="qWhen">When was it?</p>
-<div class="pick" data-key="when" role="radiogroup" aria-labelledby="qWhen"><button role="radio" aria-checked="false">During the waves</button><button role="radio" aria-checked="false">In the quiet after</button><button role="radio" aria-checked="false">Not sure</button></div>
+<div class="pick" data-key="when" role="radiogroup" aria-labelledby="qWhen"><button role="radio" aria-checked="false">During the breathing</button><button role="radio" aria-checked="false">In the quiet after</button><button role="radio" aria-checked="false">Not sure</button></div>
 <button id="see">See your score</button>
 </div>
 <div id="len" class="pick" role="radiogroup" aria-label="Session length">
@@ -60,6 +60,7 @@
 <button role="radio" aria-checked="false" data-min="15">15 min</button>
 </div>
 <button id="go">Start</button>
+<button id="sound">Sound and voice</button>
 <button id="save" hidden>Save data</button>
 <button class="past" data-past="chest" hidden></button>
 <p id="info">Do not use with a pacemaker or other implanted heart device. For relaxation, not medical use. If you feel dizzy, breathe normally.</p>
@@ -68,6 +69,7 @@
 <script src="session.js"></script>
 <script src="/heart3d.js"></script>
 <script src="/history.js"></script>
+<script src="/calm.js"></script>
 <script src="app.js"></script>
 <script>document.querySelectorAll(".pic").forEach(window.Heart3D)</script>
 </body>
