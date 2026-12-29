@@ -125,7 +125,7 @@ function reading() {
   setTimeout(() => {
     result();
     const bpm = (facts.minutes || []).filter(Boolean).map(m => m.bpm).sort((p, q) => p - q);
-    SessionHistory.add('chest', { at: begun, min: mark.minutes, score: facts.resonance == null ? null : facts.resonance, bpm: bpm.length ? Math.round(bpm[bpm.length >> 1]) : null, asked: answers.hypnagogic, note: answers.note, itself: answers.itself, when: answers.when });
+    SessionHistory.add('chest', { at: begun, min: mark.minutes, score: facts.resonance == null ? null : facts.resonance, bpm: bpm.length ? Math.round(bpm[bpm.length >> 1]) : null, hrv: facts.hrvRest || null, asked: answers.hypnagogic, note: answers.note, itself: answers.itself, when: answers.when });
   }, 300);
 }
 function show(title, text, info) { $('title').textContent = title; $('text').textContent = text || ''; $('info').textContent = info || ''; }
@@ -178,6 +178,9 @@ function result() {
   if (ok.length < Math.min(3, M.length)) return show('Your heartbeat was not clear enough', 'Move the phone slightly to the left of the breastbone, on thin clothing, and try again.');
   // the score of the session is its middle minute, so one very good or very poor minute does not decide it
   const score = facts.resonance = r(mid(ok.map(m => m.score))), top = ok.reduce((p, q) => q.score > p.score ? q : p);
+  // at rest, before the waves: slow breathing raises the number by itself. The two minutes only help to time the beats.
+  let hrv = null; try { hrv = Session.hrv(rows.slice(mark.a0).filter(x => x[0] < rows[mark.a0][0] + 120000), mark.ks, 0, (rows[mark.a1][0] - rows[mark.a0][0]) / 1000); } catch (e) {}
+  facts.hrvRest = hrv && r(hrv);
   let wave = 'Not clear';
   try {
     const R = Wave.compare(rows.slice(mark.a0, mark.a1), rows.slice(mark.b0));
@@ -191,6 +194,7 @@ function result() {
   row('b1', r(mid(ok.map(m => m.swing))) + ' bpm', 'Rise and fall with each breath');
   row('b2', r(100 * mid(ok.map(m => m.steady))) + '%', 'How closely it keeps to the breath');
   row('b3', r(ok[0].bpm) + ' → ' + r(ok[ok.length - 1].bpm) + ' bpm', 'First and last minute');
+  row('b5', hrv ? r(hrv) + ' ms' : 'Not clear', hrv ? 'Half a minute before the waves. Rough: compare weeks, not days' : 'Too few beats were timed well enough');
   row('b4', wave, 'Experimental: probably too fine for this phone to see');
   $('heart').hidden = $('bentov').hidden = $('mins').hidden = false;
   line('m1', 'v1', M, 'score', 30, '', '#b79bff');
@@ -239,7 +243,7 @@ async function zip(name, text) {
 }
 $('save').onclick = async () => {
   const t0 = rows[0][0], b = $('save'); b.disabled = true;
-  const text = JSON.stringify({ version: 7, saved: new Date().toISOString(), columns: 'ms,ax,ay,az,gx,gy,gz', mark, cues, facts, answers, sounded: sounded.map(x => [Math.round(x[0] - t0), x[1], x[2]]), rows: rows.map(r => r.map((v, i) => i ? +v.toFixed(3) : +(v - t0).toFixed(1))) });
+  const text = JSON.stringify({ version: 8, saved: new Date().toISOString(), columns: 'ms,ax,ay,az,gx,gy,gz', mark, cues, facts, answers, sounded: sounded.map(x => [Math.round(x[0] - t0), x[1], x[2]]), rows: rows.map(r => r.map((v, i) => i ? +v.toFixed(3) : +(v - t0).toFixed(1))) });
   const a = document.createElement('a'); a.href = URL.createObjectURL(await zip('session.json', text)); a.download = 'body-wave-' + new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-') + '.zip';
   document.body.append(a); a.click(); a.remove(); b.disabled = false; b.textContent = 'Saved to downloads'; setTimeout(() => { b.textContent = 'Save data'; }, 4000);
 };

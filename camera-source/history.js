@@ -1,6 +1,7 @@
 /* "Your sessions", used by both apps: a short record of each session, kept only in this browser on this device.
    A button with data-past="camera" (or "chest") opens the list; it stays hidden until there is a session to show.
-   SessionHistory.add(app, { at, min, score, bpm, asked, note, itself, when }): score and bpm are null when the reading was not clear. */
+   SessionHistory.add(app, { at, min, score, bpm, hrv, asked, note, itself, when }): score, bpm and hrv are null when the reading was not clear.
+   Only the chest app gives hrv: RMSSD in ms, at rest before the waves. */
 (function () {
   'use strict';
   var KEEP = 500, NS = 'http://www.w3.org/2000/svg', button = document.querySelector('[data-past]'), app = button.dataset.past, box = null, asked = 0;
@@ -41,6 +42,7 @@
     top.appendChild(el('b', s.score == null ? 'Not clear' : s.score));
     li.appendChild(top);
     if (s.bpm) said.push('Pulse ' + s.bpm);
+    if (s.hrv) said.push('HRV ' + s.hrv + ' ms');
     if (s.asked != null) said.push(s.asked ? 'Hypnagogic state: yes' : 'Hypnagogic state: no');
     if (s.itself) said.push(s.itself);
     if (s.when) said.push(s.when);
@@ -49,10 +51,19 @@
     return li;
   }
 
+  /* One HRV reading says little, so the last seven days are set against the time before. */
+  function trend(list) {
+    var week = Date.now() - 7 * 864e5, all = list.filter(function (s) { return s.hrv; }), now = all.filter(function (s) { return s.at >= week; }), past = all.filter(function (s) { return s.at < week; });
+    function mean(a) { return Math.round(a.reduce(function (n, s) { return n + s.hrv; }, 0) / a.length) + ' ms (' + a.length + ' sessions)'; }
+    if (!all.length) return null;
+    if (now.length < 3) return 'HRV at rest: three sessions in a week give an average to follow.';
+    return 'HRV at rest, last 7 days: ' + mean(now) + '. ' + (past.length < 3 ? 'Next week you can compare.' : 'Before that: ' + mean(past) + '.');
+  }
+
   function save() {
-    var NL = String.fromCharCode(13, 10), cols = ['at', 'min', 'score', 'bpm', 'asked', 'itself', 'when', 'note'];
+    var NL = String.fromCharCode(13, 10), cols = ['at', 'min', 'score', 'bpm', 'hrv', 'asked', 'itself', 'when', 'note'];
     function cell(v) { return v == null ? '' : typeof v === 'string' ? '"' + v.replace(/"/g, '""') + '"' : v; }
-    var text = 'started,minutes,resonance_0_100,pulse_bpm,hypnagogic,came_by_itself,when,note' + NL + read(app).map(function (s) {
+    var text = 'started,minutes,resonance_0_100,pulse_bpm,hrv_rest_ms,hypnagogic,came_by_itself,when,note' + NL + read(app).map(function (s) {
       return cols.map(function (c) { return cell(c === 'at' ? new Date(s.at).toISOString() : s[c]); }).join(',');
     }).join(NL) + NL;
     var a = el('a'); a.href = URL.createObjectURL(new Blob([String.fromCharCode(0xfeff) + text], { type: 'text/csv' })); a.download = app + '-sessions.csv';
@@ -69,6 +80,7 @@
     box.appendChild(el('h2', 'Your sessions'));
     box.appendChild(el('p', 'Resonance, 0 to 100. Compare sessions of the same length, in the same place and light.'));
     if (pic) box.appendChild(pic);
+    if (trend(list)) box.appendChild(el('p', trend(list)));
     list.slice().reverse().forEach(function (s) { ul.appendChild(row(s)); });
     box.appendChild(ul);
     box.appendChild(el('p', 'Kept only in this browser. Clearing its data deletes them, and some browsers do so after a week without a visit, so save a file now and then.'));

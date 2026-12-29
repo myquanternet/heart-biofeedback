@@ -278,5 +278,25 @@ window.Session = (() => {
     }
   }
   const beat = (ac, to, t, T) => { thump(ac, to, t, 120, 0.17, 0.9); thump(ac, to, t + Math.min(0.34, 0.32 * T), 160, 0.12, 0.5); };
-  return { Follower, Pacer, phase, minutes, recent, live, swing, breath, Sea, beat };
+  /* Heart rate variability (RMSSD, in ms) between two moments, in seconds from the first row: how much one gap between beats
+     differs from the next. One beat timed by the wrong bump would spoil it, so the beats are timed twice, by rotation and by
+     acceleration. A gap counts only if both agree within 20 ms and it lies within 15% of the gaps around it. Below 15 pairs of
+     gaps, or 70% of them, the answer is null: better no number than a wrong one. */
+  function hrv(rows, ks, lo, hi) {
+    if (ks.length < 2) return null; // this phone gives only one of the two sensors
+    const f = Follower(ks); for (const r of rows) f.push(r);
+    const A = refine(rows, f.beats, 4), B = refine(rows, f.beats, 1), gaps = [];
+    if (A === f.beats || B === f.beats) return null; // too few beats for the fine timing
+    for (let i = 1; i < A.length; i++) if (A[i].t >= lo && A[i].t < hi) {
+      const a = 1000 * (A[i].t - A[i - 1].t), b = 1000 * (B[i].t - B[i - 1].t);
+      gaps.push(A[i].real && A[i - 1].real && B[i].real && B[i - 1].real && Math.abs(a - b) < 20 ? (a + b) / 2 : null);
+    }
+    const seen = gaps.map((g, i) => [i, g]).filter(x => x[1]), good = gaps.map(() => false), steps = []; let sum = 0, n = 0;
+    seen.forEach(([i, g], j) => { good[i] = Math.abs(g / median(seen.slice(Math.max(0, j - 5), j + 6).map(x => x[1])) - 1) < 0.15; });
+    for (let i = 1; i < gaps.length; i++) if (good[i] && good[i - 1]) { sum += (gaps[i] - gaps[i - 1]) ** 2; n++; steps.push(Math.abs(gaps[i] - gaps[i - 1])); }
+    // a few large jumps that make up most of the figure are more likely a wrong bump than the heart
+    const rms = Math.sqrt(sum / n), usual = 1.48 * median(steps);
+    return n >= 15 && n >= 0.7 * (gaps.length - 1) && rms < 2 * usual ? rms : null;
+  }
+  return { Follower, Pacer, phase, minutes, hrv, recent, live, swing, breath, Sea, beat };
 })();
