@@ -9,6 +9,8 @@ The front camera reads the pulse from the face. A turning 3D glass heart beats w
 **Chest app** — https://heart-biofeedback.vercel.app/wave/
 The phone lies on the chest and its motion sensors feel each heartbeat. Sea waves, timed by the heartbeats, pace the breath. A session lasts 5, 10 or 15 minutes. The heart turns and takes the colour of the live resonance. At the end there is a score, minute by minute.
 
+**Research version of the chest app** is on the [`research` branch](https://github.com/myquanternet/heart-biofeedback/tree/research/site/research). It compares four kinds of session in random order. The plan is in [RESEARCH.md](RESEARCH.md#9-the-research-version).
+
 ## Folders
 
 - `site/` is exactly what is live. To publish, deploy this folder as a static site (on Vercel: project `heart-biofeedback`, root directory `site`).
