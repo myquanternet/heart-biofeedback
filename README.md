@@ -11,7 +11,7 @@ The front camera reads the pulse from the face. A turning 3D glass heart beats w
 **Chest app** — https://heart-biofeedback.vercel.app/wave/
 The phone lies on the chest and its motion sensors feel each heartbeat. A rising and falling sound, timed by the heartbeats, and a soft voice guide the breath. A session lasts 5, 10 or 15 minutes. The heart turns and takes the colour of the live resonance. At the end there is a report with the score, minute by minute.
 
-**Research version of the chest app** — `/research/`
+**Research version of the chest app** — https://heart-biofeedback-research.vercel.app/research/
 Compares four kinds of session in random order (natural breathing, a fixed pace, a personal pace, a heart-timed pace), with the same length, voice and sound. It adds a measure of how closely heartbeats keep step with the breath (CRPS), always shown next to what chance alone would give. The plan, and a trap in the measurement, are in [RESEARCH.md](RESEARCH.md#10-the-research-version).
 
 ## Folders
