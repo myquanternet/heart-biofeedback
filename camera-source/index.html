@@ -120,6 +120,8 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
 .pick[hidden],.read[hidden]{display:none}
 #go{appearance:none;border:0;border-radius:999px;width:min(100%,340px);padding:12px 18px;font-variant-numeric:tabular-nums;background:var(--text);color:var(--bg);font:600 17px/1.2 var(--body);cursor:pointer}
 #go.is-on{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--line)}
+#report{width:min(100%,340px);padding:14px 18px;font-size:17px}
+#report:not([hidden]) ~ #go{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--line)}
 #go:disabled{opacity:.55;cursor:default}
 .note{margin:0;max-width:340px;font-size:14px;text-align:center;color:var(--text)}
 .note[hidden]{display:none}
@@ -162,6 +164,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
     <button type="button" id="mFinger" role="radio" aria-checked="true">Finger</button>
     <button type="button" id="mFace" role="radio" aria-checked="false">Face</button>
   </div>
+  <a class="see" id="report" hidden>See your session</a>
   <div class="pick" id="file" hidden>
     <button type="button" id="save">Save file</button>
     <button type="button" id="share" hidden>Share</button>
@@ -182,6 +185,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
 <script src="resonance.js"></script>
 <script src="heart3d.js"></script>
 <script src="history.js"></script>
+<script src="report.js"></script>
 <script>
 (function () {
   'use strict';
@@ -552,14 +556,32 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
       if (e && e.name !== 'AbortError') showNote('Sharing did not work here. Tap "Save file" instead.');
     });
   });
+  /* What the report is drawn from: a line for each minute, and the heart rate as averages of ten seconds,
+     about one breath, so that the line shows the slow course of the pulse and not a jagged piece of each breath. */
+  function details() {
+    var min = [], line = [], top = null, i, seen = rows.filter(function (r) { return r[1] !== ''; }).length;
+    function avg(part, col, need) {
+      var v = part.map(function (r) { return r[col]; }).filter(function (x) { return x !== ''; });
+      return v.length < need ? null : Math.round(v.reduce(function (p, q) { return p + q; }, 0) / v.length);
+    }
+    for (i = 0; i + 30 <= rows.length; i += 60) min.push([null, avg(rows.slice(i, i + 60), 2, 20), avg(rows.slice(i, i + 60), 1, 20)]);
+    for (i = 0; i < rows.length; i += 10) line.push([i, avg(rows.slice(i, i + 10), 1, 4)]);
+    min.forEach(function (m, k) { if (m[1] != null && (top == null || m[1] > min[top][1])) top = k; });
+    return { clear: Math.round(100 * seen / rows.length), swing: mean(3) || null, pace: rows[rows.length - 1][4], top: top, min: min, line: line };
+  }
   function showResult() {                                     // after a session that has something to show
     if (rows.length < 30) return;
     var score = mean(2), whole = spent >= minutes * 60;
-    if (rows.length >= 120) window.SessionHistory.add('camera', { at: madeAt.getTime(), min: whole ? minutes : Math.round(spent / 6) / 10, score: score || null, bpm: mean(1) || null });
-    window.HeartGuide.summary = (whole ? 'Session complete. ' : 'Stopped after ' + mmss(spent) + '. ') +
-      (score ? 'Average resonance ' + score + ', pulse ' + mean(1) : 'No steady reading this time');
     $('file').hidden = false;
     try { $('share').hidden = !(navigator.canShare && navigator.canShare({ files: [sessionFile()] })); } catch (e) {}
+    if (rows.length >= 120) {                                 // long enough for a report: a quiet closing line, and the numbers only after a tap
+      window.SessionHistory.add('camera', { at: madeAt.getTime(), min: whole ? minutes : Math.round(spent / 6) / 10, score: score || null, bpm: mean(1) || null, r: details() });
+      window.HeartGuide.summary = (whole ? 'Session complete' : 'Stopped after ' + mmss(spent)) + '. Rest a moment. Your report is ready when you are.';
+      window.Report.ready($('report'), madeAt.getTime());
+      return;
+    }
+    window.HeartGuide.summary = (whole ? 'Session complete. ' : 'Stopped after ' + mmss(spent) + '. ') +
+      (score ? 'Average resonance ' + score + ', pulse ' + mean(1) : 'No steady reading this time');
   }
 
   function showNote(msg) { note.textContent = msg || ''; note.hidden = !msg; }
@@ -581,7 +603,7 @@ claude-header{display:flex;align-items:center;gap:10px;height:36px;flex:0 0 36px
     }).then(function () {
       running = true; startedAt = lastTick = performance.now();
       spent = 0; madeAt = new Date(); rows = []; goText = ''; window.HeartGuide.summary = '';
-      $('file').hidden = $('len').hidden = true; $('read').hidden = false;
+      $('file').hidden = $('len').hidden = $('report').hidden = true; $('read').hidden = false;
       engine.reset(); clock = ''; probe = null; lastCT = -1; skinRef = null; face.x = face.y = N / 2; diag.t0 = startedAt; diag.n = 0; diag.seen = 0; diag.since = startedAt;
       s.locked = false; s.wasLocked = false; s.reason = 'search';
       go.classList.add('is-on'); go.disabled = false; live.hidden = false;

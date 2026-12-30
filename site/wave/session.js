@@ -301,5 +301,26 @@ window.Session = (() => {
     const rms = Math.sqrt(sum / n), usual = 1.48 * median(steps);
     return n >= 15 && n >= 0.7 * (gaps.length - 1) && rms < 2 * usual ? rms : null;
   }
-  return { Follower, Pacer, phase, minutes, hrv, recent, live, swing, breath, Sea, beat };
+  /* How closely the breath went with the guide, for each minute, 0 to 100: how much of the slow tilt of the phone on the chest repeats with
+     every guided breath. The clearest of the three directions counts. where: the place in the breathing at a moment, as for swing. */
+  function match(rows, where) {
+    const t0 = rows[0][0], at = [], sum = [[0], [0], [0]], out = [], N = Math.round((rows[rows.length - 1][0] - t0) / 60000);
+    for (const r of rows) { at.push((r[0] - t0) / 1000); for (let c = 0; c < 3; c++) sum[c].push(sum[c][sum[c].length - 1] + r[c + 1]); }
+    const curves = t => [0, 1, 2].flatMap(h => h ? [Math.cos(2 * Math.PI * h * where(t)), Math.sin(2 * Math.PI * h * where(t))] : []);
+    for (let m = 0; m < N; m++) {
+      const pts = []; let lo = 0, hi = 0;
+      for (let t = m * 60 + 0.5; t < Math.min(m * 60 + 60, at[at.length - 1] - 0.5); t += 0.2) { // the mean of one second around each point
+        while (at[lo] < t - 0.5) lo++; while (hi < at.length && at[hi] < t + 0.5) hi++;
+        if (hi - lo > 10) { const u = (t - m * 60) / 30 - 1; pts.push([[1, u, u * u, u * u * u], curves(t), sum.map(s => (s[hi] - s[lo]) / (hi - lo))]); }
+      }
+      if (pts.length < 150) { out.push(null); continue; }
+      const left = (c, basis) => { // what the curves leave unexplained
+        const base = pts[0][2][c], p = fit(pts.map(q => [...basis(q), q[2][c] - base]));
+        return pts.reduce((s, q) => s + (q[2][c] - base - basis(q).reduce((v, f, i) => v + f * p[i], 0)) ** 2, 0);
+      };
+      out.push(Math.round(100 * Math.max(0, ...[0, 1, 2].map(c => { const a = left(c, q => q[0]); return a ? 1 - left(c, q => [...q[0], ...q[1]]) / a : 0; }))));
+    }
+    return out;
+  }
+  return { Follower, Pacer, phase, minutes, match, hrv, recent, live, swing, breath, Sea, beat };
 })();

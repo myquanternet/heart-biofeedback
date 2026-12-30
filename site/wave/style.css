@@ -6,28 +6,10 @@ body{margin:0;min-height:100vh;min-height:100svh;background:var(--bg);color:var(
 h1{font:500 38px/1.12 "Frank Ruhl Libre",Georgia,serif;margin:0;max-width:16em;text-wrap:balance}
 p{margin:0;max-width:26em}
 #big{font:500 72px/1 "Frank Ruhl Libre",Georgia,serif;font-variant-numeric:tabular-nums}
-#heart{width:100%;max-width:480px;display:flex;flex-direction:column;align-items:center;gap:10px}
 .pic{width:min(56vw,220px);aspect-ratio:1;isolation:isolate;background:hsl(var(--h,0) var(--s,85%) 50%);-webkit-mask-image:radial-gradient(closest-side,#000 88%,transparent 100%);mask-image:radial-gradient(closest-side,#000 88%,transparent 100%);animation:beat var(--beat,1s) ease-in-out infinite}
 .pic img{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:hard-light;filter:grayscale(1)}
 @keyframes beat{0%,55%,100%{transform:scale(1)}10%{transform:scale(1.06)}28%{transform:scale(1)}38%{transform:scale(1.03)}}
 @media (prefers-reduced-motion:reduce){.pic{animation:none}}
-.scale{position:relative;width:100%;height:10px;border-radius:999px;background:linear-gradient(90deg,hsl(0 85% 50%),hsl(47 85% 50%),hsl(93 85% 50%),hsl(140 85% 50%),hsl(187 85% 50%),hsl(233 85% 50%),hsl(280 85% 50%))}
-.scale i{position:absolute;top:50%;left:var(--at,0%);width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--text);box-shadow:0 0 0 3px var(--bg)}
-.ends{width:100%;display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
-h2{font:600 15px/1.3 "Assistant",system-ui,sans-serif;color:var(--muted);margin:0 0 6px}
-#bentov{width:100%;max-width:480px;text-align:left;font-size:16px}
-#bentov dl{margin:0}
-#bentov dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
-#bentov dt{color:var(--muted);flex:none}
-#bentov dd{margin:0;text-align:right;font-weight:600}
-#bentov small{display:block;color:var(--muted);font-size:14px;font-weight:400}
-#story{margin:0 0 12px;max-width:none;color:var(--text)}
-#traces,#mins{width:100%;max-width:480px;text-align:left;font-size:15px;color:var(--muted)}
-#mins canvas{height:64px}
-#mins #c1{height:120px}
-#mins>div{display:flex;justify-content:space-between}
-#mins b{color:var(--text);font-weight:600}
-canvas{display:block;width:100%;height:96px;margin:2px 0 10px}
 #info{color:var(--muted);font-size:15px;white-space:pre-line}
 button{appearance:none;border:0;border-radius:999px;background:var(--calm);color:#140a26;font:600 20px/1 "Assistant",system-ui,sans-serif;padding:18px 56px;cursor:pointer}
 :focus-visible{outline:2px solid var(--text);outline-offset:3px}
@@ -41,6 +23,7 @@ button{appearance:none;border:0;border-radius:999px;background:var(--calm);color
 #more .pick button{padding:12px 6px;font-size:15px;line-height:1.15}
 #more textarea{width:100%;resize:vertical;border:1.5px solid var(--line);border-radius:14px;background:#17141d;color:var(--text);font:inherit;padding:10px 12px}
 #see{margin-top:6px}
+body.done #go{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1.5px #5b4f78;padding:15px 36px;font-size:18px}
 body.run .past,#ask:not([hidden]) ~ .past,#more:not([hidden]) ~ .past{display:none}
 body:has(#more:not([hidden])) #stage{display:none}
 #save{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1.5px #5b4f78;padding:15px 36px;font-size:18px}
@@ -54,12 +37,8 @@ body.run #live{animation:turn 14s cubic-bezier(.6,0,.4,1) infinite}
 #sea i{position:absolute;top:0;left:0;height:100%;width:calc(100% + var(--p));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 72' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-10%25' y='-60%25' width='120%25' height='220%25'%3E%3CfeGaussianBlur stdDeviation='1.4 2.2'/%3E%3C/filter%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M-40 17 Q-20 -1 0 17 T40 17 T80 17 T120 17' stroke='%239333ea' stroke-width='11' opacity='.16'/%3E%3Cpath d='M-40 17 Q-20 -1 0 17 T40 17 T80 17 T120 17' stroke='%23a855f7' stroke-width='5.5' opacity='.42'/%3E%3Cpath d='M-40 17 Q-20 -1 0 17 T40 17 T80 17 T120 17' stroke='%23f5e9ff' stroke-width='1.7'/%3E%3Cpath d='M-40 45 Q-20 59 0 45 T40 45 T80 45 T120 45' stroke='%23a855f7' stroke-width='4' opacity='.34' filter='url%28%23b%29'/%3E%3C/g%3E%3C/svg%3E") 0 0/var(--p) 100% repeat-x;animation:flow 7s linear infinite}
 @keyframes flow{to{transform:translateX(calc(var(--p) * -1))}}
 body:not(.done){justify-content:flex-start}
-body.done #stage{display:none}
 body.done{gap:22px;padding-top:32px;background:radial-gradient(90% 420px at 50% 120px,#1a1130 0,var(--bg) 100%) no-repeat var(--bg)}
-.pair{display:flex;align-items:flex-end;justify-content:center;gap:18px}
-.pair figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px;color:var(--muted)}
 .pic{mix-blend-mode:screen}
-.goal{width:104px;animation:none}
 @media (prefers-reduced-motion:reduce){#sea i,body.run #live{animation:none}}
 [hidden]{display:none!important}
 #intro{width:100%;max-width:400px;position:relative;display:grid;gap:4px}
@@ -70,7 +49,7 @@ body:has(#intro:not([hidden])) #stage{--d:min(54vw,220px,26vh)}
 /* the 3D heart: it turns itself, and a finger can turn it */
 .pic.is-3d{background:none;-webkit-mask-image:none;mask-image:none;touch-action:pan-y;cursor:grab}
 .pic.is-3d img{display:none}
-.pic canvas{height:100%;margin:0}
+.pic canvas{display:block;width:100%;height:100%}
 body.run #live.is-3d{animation:none}
 #sound{background:transparent;color:var(--text);font-size:17px;padding:10px 20px}
 body.run #sound{display:none}

@@ -1,10 +1,11 @@
 /* "Your sessions", used by both apps: a short record of each session, kept only in this browser on this device.
    A button with data-past="camera" (or "chest") opens the list; it stays hidden until there is a session to show.
-   SessionHistory.add(app, { at, min, score, bpm, hrv, asked, note, itself, when }): score, bpm and hrv are null when the reading was not clear.
+   SessionHistory.add(app, { at, min, score, bpm, hrv, asked, note, itself, when, r }): score, bpm and hrv are null when the reading was not clear.
+   r holds the details that the report of the session is drawn from (see report.js).
    Only the chest app gives hrv: RMSSD in ms, at rest before the waves. */
 (function () {
   'use strict';
-  var KEEP = 500, NS = 'http://www.w3.org/2000/svg', button = document.querySelector('[data-past]'), app = button.dataset.past, box = null, asked = 0;
+  var KEEP = 500, NS = 'http://www.w3.org/2000/svg', button = document.querySelector('[data-past]'), app = button.dataset.past, box = null, asked = 0, last = null;
 
   function key(name) { return 'sessions-' + name; }
   function read(name) {
@@ -48,6 +49,7 @@
     if (s.when) said.push(s.when);
     if (said.length) li.appendChild(el('small', said.join(' · ')));
     if (s.note) li.appendChild(el('p', s.note));
+    if (s.r) { var a = el('a', 'See report', 'rep'); a.href = '#report-' + s.at; a.onclick = function () { box.close(); }; li.appendChild(a); }
     return li;
   }
 
@@ -90,6 +92,7 @@
     wipe.onclick = function () {
       if (!asked++) { wipe.textContent = 'Tap again to delete'; return; }
       try { localStorage.removeItem(key(app)); } catch (e) {}
+      last = null;
       box.close(); refresh();
     };
     box.appendChild(foot); box.showModal(); box.scrollTop = 0;
@@ -107,10 +110,12 @@
 
   window.SessionHistory = {
     add: function (name, s) {
-      var list = read(name); list.push(s);
+      var list = read(name); list.push(s); last = s;                                            // the newest can be shown even where nothing can be stored
       try { localStorage.setItem(key(name), JSON.stringify(list.slice(-KEEP))); } catch (e) {}
       try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}   // ask the browser not to clear it by itself
       refresh();
-    }
+    },
+    list: function (name) { var list = read(name); if (last && !list.some(function (s) { return s.at === last.at; })) list.push(last); return list; },
+    find: function (name, at) { return this.list(name).filter(function (s) { return s.at === at; })[0] || null; }
   };
 })();

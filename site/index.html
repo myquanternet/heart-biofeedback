@@ -112,6 +112,8 @@ background:linear-gradient(to right,hsl(280 82% 56%),hsl(240 82% 60%),hsl(200 82
 .pick[hidden],.read[hidden]{display:none}
 #go{appearance:none;border:0;border-radius:999px;width:min(100%,340px);padding:12px 18px;font-variant-numeric:tabular-nums;background:var(--text);color:var(--bg);font:600 17px/1.2 var(--body);cursor:pointer}
 #go.is-on{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--line)}
+#report{width:min(100%,340px);padding:14px 18px;font-size:17px}
+#report:not([hidden]) ~ #go{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--line)}
 #go:disabled{opacity:.55;cursor:default}
 .note{margin:0;max-width:340px;font-size:14px;text-align:center;color:var(--text)}
 .note[hidden]{display:none}
@@ -154,6 +156,7 @@ background:linear-gradient(to right,hsl(280 82% 56%),hsl(240 82% 60%),hsl(200 82
 <button type="button" id="mFinger" role="radio" aria-checked="true">Finger</button>
 <button type="button" id="mFace" role="radio" aria-checked="false">Face</button>
 </div>
+<a class="see" id="report" hidden>See your session</a>
 <div class="pick" id="file" hidden>
 <button type="button" id="save">Save file</button>
 <button type="button" id="share" hidden>Share</button>
@@ -172,6 +175,7 @@ background:linear-gradient(to right,hsl(280 82% 56%),hsl(240 82% 60%),hsl(200 82
 <script src="resonance.js"></script>
 <script src="heart3d.js"></script>
 <script src="history.js"></script>
+<script src="report.js"></script>
 <script src="app.js"></script>
 <script src="calm.js"></script>
 <script src="sound.js"></script>

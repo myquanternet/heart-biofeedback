@@ -9,7 +9,7 @@ They are not medical devices.
 The front camera reads the pulse from the face. A turning 3D glass heart beats with it, a ring, a sound and a soft voice guide the breath, and the heart's colour and a number show how strongly the pulse follows the breath (resonance). A session lasts 5, 10 or 15 minutes, and afterwards it can be saved or shared as a CSV file.
 
 **Chest app** — https://heart-biofeedback.vercel.app/wave/
-The phone lies on the chest and its motion sensors feel each heartbeat. A rising and falling sound, timed by the heartbeats, and a soft voice guide the breath. A session lasts 5, 10 or 15 minutes. The heart turns and takes the colour of the live resonance. At the end there is a score, minute by minute.
+The phone lies on the chest and its motion sensors feel each heartbeat. A rising and falling sound, timed by the heartbeats, and a soft voice guide the breath. A session lasts 5, 10 or 15 minutes. The heart turns and takes the colour of the live resonance. At the end there is a report with the score, minute by minute.
 
 ## Folders
 
@@ -25,6 +25,7 @@ The phone lies on the chest and its motion sensors feel each heartbeat. A rising
 
 - **The heart.** Both apps show the same 3D heart, drawn by `heart3d.js` with WebGL. It turns by itself, and a finger or the mouse can turn it. Its shape and surface are `site/heart3d.bin` and `site/heart3d.webp`, made from the original model by `tools/heart3d/pack.mjs`. Without WebGL, the picture `heart.webp` stays.
 - **Sound.** Both apps share `calm.js`: the two recorded voices, the breathing sound, the bowls, the optional 7 Hz binaural background (146.5 Hz left, 153.5 Hz right; off by default, needs stereo headphones), the order in which the voice speaks, and the "Sound and voice" window. The recordings are loaded from the address in that file. Without them, the phone's own voice speaks the same words.
+- **Report.** After a session both apps show a quiet closing screen, and "See your session" opens a report drawn by `report.js` from the record kept by `history.js`. Its link, `#report-<time>`, works only in the browser that made it. Set `OPEN_AT_ONCE` in `report.js` to open it without a tap. The chest app's breath match (`Session.match`) is the share of the phone's slow tilt that repeats with every guided breath.
 - **Camera app.** `engine.js` turns the colour of the face, frame by frame, into a pulse wave and a heart rate. `resonance.js` reads how far the heart rate rises and falls at the pace of the breathing ring, turns that into a score from 0 to 100 (sudden jumps in the reading are given little or no weight), and writes the one line of guidance. `config.js` chooses the camera (`mode: 'face'` or `'finger'`).
 - **Chest app.** `session.js` follows the heartbeat from the gyroscope and accelerometer, counts each breath in heartbeats (about eight seconds a breath at first, ten after two minutes), makes the optional sea sound, and scores the session. The live colour and the end score use the same fine timing of the beats. HRV at rest (RMSSD) comes from the half minute before the waves: beats are timed by both sensors, and gaps on which they disagree are left out. `app.js` runs the session and the screen. `wave.js` holds the experimental reading of the fine body wave described by Itzhak Bentov.
 
@@ -35,7 +36,7 @@ The studies behind the apps, what remains unproven, and what we found while buil
 ## Privacy and safety
 
 - Camera pictures and sensor readings stay on the phone. A session file is made only when the person taps "Save data" (chest app), or "Save file" or "Share" (camera app).
-- "Your sessions" (`history.js`) keeps a short list of past sessions, with the answers given in the chest app, only in the browser's own storage. It can be saved as a file or deleted there.
+- "Your sessions" (`history.js`) keeps a short list of past sessions, with the numbers for their reports and the answers given in the chest app, only in the browser's own storage. It can be saved as a file or deleted there.
 - Do not use the chest app with a pacemaker or another implanted heart device: the phone lies on the chest.
 - For relaxation only. If you feel dizzy, breathe normally.
 

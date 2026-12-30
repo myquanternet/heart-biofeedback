@@ -113,9 +113,15 @@ function answer(yes) {
 function reading() {
   $('more').hidden = true; $('go').hidden = false; show('Reading your session');
   setTimeout(() => {
-    result();
+    const report = result(), again = !report; // without a report, the start controls come back at once
+    $('len').hidden = $('sound').hidden = !again;
     const bpm = (facts.minutes || []).filter(Boolean).map(m => m.bpm).sort((p, q) => p - q);
-    SessionHistory.add('chest', { at: begun, min: mark.minutes, score: facts.resonance == null ? null : facts.resonance, bpm: bpm.length ? Math.round(bpm[bpm.length >> 1]) : null, hrv: facts.hrvRest || null, asked: answers.hypnagogic, note: answers.note, itself: answers.itself, when: answers.when });
+    SessionHistory.add('chest', { at: begun, min: mark.minutes, score: facts.resonance == null ? null : facts.resonance, bpm: bpm.length ? Math.round(bpm[bpm.length >> 1]) : null, hrv: facts.hrvRest || null, asked: answers.hypnagogic, note: answers.note, itself: answers.itself, when: answers.when, r: report });
+    if (!report) return show('Too few readings', 'Keep the screen on and this page open during the session.');
+    // a quiet closing screen: the numbers come only after a tap
+    document.body.classList.add('done'); tint(100); $('go').textContent = 'New session';
+    show('Your session is complete', 'Rest as long as you like. Your report is ready when you are.');
+    Report.ready($('report'), begun);
   }, 300);
 }
 function show(title, text, info) { $('title').textContent = title; $('text').textContent = text || ''; $('info').textContent = info || ''; }
@@ -136,7 +142,7 @@ async function start() {
     if (ok !== 'granted') return show('Motion access is off', 'Allow motion sensors for this site in your browser, then reload the page.');
   }
   try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}
-  running = true; gotEvent = false; rows = []; mark = { minutes, version: 2, voice: Calm.get('voice'), heart: Calm.get('heart') === 'on', theta: Calm.get('theta') === 'on' }; sounded = []; cues = []; facts = {}; answers = {}; $('len').hidden = $('sound').hidden = $('save').hidden = $('intro').hidden = $('ask').hidden = $('more').hidden = true; begun = Date.now(); document.body.classList.remove('done'); document.body.classList.add('run'); tint(null); scrollTo(0, 0); $('heart').hidden = $('bentov').hidden = $('mins').hidden = true; $('big').hidden = false; $('go').textContent = 'Stop';
+  running = true; gotEvent = false; rows = []; mark = { minutes, version: 2, voice: Calm.get('voice'), heart: Calm.get('heart') === 'on', theta: Calm.get('theta') === 'on' }; sounded = []; cues = []; facts = {}; answers = {}; $('len').hidden = $('sound').hidden = $('save').hidden = $('intro').hidden = $('ask').hidden = $('more').hidden = true; begun = Date.now(); document.body.classList.remove('done'); document.body.classList.add('run'); tint(null); scrollTo(0, 0); $('report').hidden = true; $('big').hidden = false; $('go').textContent = 'Stop';
   window.addEventListener('devicemotion', onMotion);
   show('Lie down, phone on your chest', 'There is nothing to get right.'); say('lie');
   const steps = [
@@ -160,68 +166,42 @@ async function start() {
     if (running && follow && s >= look) { look = s + 2; paint(); }
   }, 50);
 }
+// Works out the session and gives the details that the report is drawn from (see report.js), or null when there is nothing to report.
 function result() {
   const guided = rows.slice(mark.g0, mark.g1), r = Math.round, mid = a => a.slice().sort((p, q) => p - q)[a.length >> 1];
-  $('len').hidden = $('sound').hidden = false; $('save').hidden = rows.length < 600; document.body.classList.add('done'); scrollTo(0, 0);
-  if (guided.length < 1200) return show('Too few readings', 'Keep the screen on and this page open during the session.');
-  const off = (rows[mark.g0][0] - rows[mark.a0][0]) / 1000, S = (mark.starts || []).map(t => t - off), U = (mark.turns || []).map(t => t - off);
-  const M = window.__minutes = Session.minutes(guided, mark.ks, mark.k, Session.phase(S, 10)), ok = M.map((m, i) => m && { i, ...m }).filter(Boolean);
+  $('save').hidden = rows.length < 600; scrollTo(0, 0);
+  if (guided.length < 1200) return null;
+  const off = (rows[mark.g0][0] - rows[mark.a0][0]) / 1000, S = (mark.starts || []).map(t => t - off), U = (mark.turns || []).map(t => t - off), where = Session.phase(S, 10);
+  const M = window.__minutes = Session.minutes(guided, mark.ks, mark.k, where), ok = M.map((m, i) => m && { i, ...m }).filter(Boolean);
   facts = { minutes: M, beats: M.beats.map(b => [+b.t.toFixed(3), b.real ? 1 : 0]) };
-  if (ok.length < Math.min(3, M.length)) return show('Your heartbeat was not clear enough', 'Move the phone slightly to the left of the breastbone, on thin clothing, and try again.');
-  // the score of the session is its middle minute, so one very good or very poor minute does not decide it
-  const score = facts.resonance = r(mid(ok.map(m => m.score))), top = ok.reduce((p, q) => q.score > p.score ? q : p);
+  const B = Session.match(guided, where), seen = B.filter(v => v != null), felt = M.beats.filter(b => b.real).length;
+  facts.breath = seen.length ? r(seen.reduce((s, v) => s + v, 0) / seen.length) : null;
+  const report = { clear: M.beats.length ? r(100 * felt / M.beats.length) : 0, breath: facts.breath, pace: S.length > 1 ? r(60 * (S.length - 1) / (S[S.length - 1] - S[0])) : null, wave: null, top: null,
+    min: M.map((m, i) => [B[i] == null ? null : B[i], m && r(m.score), m && r(m.bpm)]) };
   // at rest, before the waves: slow breathing raises the number by itself. The two minutes only help to time the beats.
   let hrv = null; try { hrv = Session.hrv(rows.slice(mark.a0).filter(x => x[0] < rows[mark.a0][0] + 120000), mark.ks, 0, (rows[mark.a1][0] - rows[mark.a0][0]) / 1000); } catch (e) {}
   facts.hrvRest = hrv && r(hrv);
-  let wave = 'Not clear';
   try {
     const R = Wave.compare(rows.slice(mark.a0, mark.a1), rows.slice(mark.b0));
-    if (R.felt) { wave = r(R.b.smooth) + ' of 100'; facts.wave = { score: [R.a.smooth, R.b.smooth], perSecond: [R.a.hz, R.b.hz], size: [R.a.size, R.b.size], clear: [R.a.clear, R.b.clear], sensor: R.name }; }
+    if (R.felt) { report.wave = r(R.b.smooth); facts.wave = { score: [R.a.smooth, R.b.smooth], perSecond: [R.a.hz, R.b.hz], size: [R.a.size, R.b.size], clear: [R.a.clear, R.b.clear], sensor: R.name }; }
   } catch (e) {}
-  $('pic').style.setProperty('--h', r(2.8 * score)); $('pic').style.setProperty('--beat', (60 / ok[ok.length - 1].bpm).toFixed(2) + 's');
-  $('dot').style.setProperty('--at', score + '%'); $('scale').setAttribute('aria-label', 'Resonance: ' + score + ' of 100');
-  show('Resonance: ' + score + ' of 100',
-    (score >= 70 ? 'Your heart follows your breath strongly and steadily.' : score >= 40 ? 'Your heart follows your breath. With practice the swing often gets bigger and steadier.' : 'Your heart follows your breath only a little so far. This often grows with practice.') + ' Your strongest minute was minute ' + (top.i + 1) + ' (' + r(top.score) + ').',
-    ok.length < M.length ? 'In ' + (M.length - ok.length) + ' of ' + M.length + ' minutes the heartbeat was not clear, so they are left out.' : '');
-  row('b1', r(mid(ok.map(m => m.swing))) + ' bpm', 'Rise and fall with each breath');
-  row('b2', r(100 * mid(ok.map(m => m.steady))) + '%', 'How closely it keeps to the breath');
-  row('b3', r(ok[0].bpm) + ' → ' + r(ok[ok.length - 1].bpm) + ' bpm', 'First and last minute');
-  row('b5', hrv ? r(hrv) + ' ms' : 'Not clear', hrv ? 'Half a minute before the guided breathing. Rough: compare weeks, not days' : 'Too few beats were timed well enough');
-  row('b4', wave, 'Experimental: probably too fine for this phone to see');
-  $('heart').hidden = $('bentov').hidden = $('mins').hidden = false;
-  line('m1', 'v1', M, 'score', 30, '', '#b79bff');
-  $('best').textContent = 'Minute ' + (top.i + 1) + ', your strongest: the guide (shaded) and your pulse (line)';
-  pulse($('c1'), M.beats, top.i, S, U);
+  if (ok.length < Math.min(3, M.length)) return report; // the heartbeat was not clear enough for a score, but the breath may have been
+  // the score of the session is its middle minute, so one very good or very poor minute does not decide it
+  facts.resonance = r(mid(ok.map(m => m.score)));
+  const top = ok.reduce((p, q) => q.score > p.score ? q : p).i;
+  return Object.assign(report, { top, swing: r(mid(ok.map(m => m.swing))), steady: r(100 * mid(ok.map(m => m.steady))), line: pulse(M.beats, top), guide: guide(S, U, top) });
 }
-function row(id, value, note) { const d = $(id), n = document.createElement('small'); d.textContent = value; n.textContent = note; d.append(n); }
-const good = (M, key) => M.map((m, i) => m && m[key] != null ? { i, v: m[key] } : null).filter(Boolean);
-function line(id, label, M, key, span, unit, color) {
-  const c = $(id), p = good(M, key), d = devicePixelRatio || 1, w = c.width = c.clientWidth * d, h = c.height = c.clientHeight * d, k = c.getContext('2d');
-  $(label).textContent = p.length ? p[0].v.toFixed(0) + ' → ' + p[p.length - 1].v.toFixed(0) + unit : 'not clear';
-  if (!p.length) return;
-  let lo = Math.min(...p.map(q => q.v)), hi = Math.max(...p.map(q => q.v)); const mid = (lo + hi) / 2, half = Math.max(span, hi - lo) / 2;
-  const X = i => 8 * d + (w - 16 * d) * (M.length > 1 ? i / (M.length - 1) : 0.5), Y = v => h / 2 - (v - mid) / half * (h / 2 - 8 * d);
-  k.strokeStyle = k.fillStyle = color; k.lineWidth = 2 * d; k.lineJoin = 'round';
-  k.beginPath(); p.forEach((q, n) => n && q.i === p[n - 1].i + 1 ? k.lineTo(X(q.i), Y(q.v)) : k.moveTo(X(q.i), Y(q.v))); k.stroke();
-  for (const q of p) { k.beginPath(); k.arc(X(q.i), Y(q.v), 3.5 * d, 0, 7); k.fill(); }
+// one minute of the pulse, as [second, bpm]
+function pulse(beats, minute) {
+  const t0 = minute * 60, pts = [];
+  for (let i = 1; i < beats.length; i++) if (beats[i].real && beats[i - 1].real) { const t = (beats[i].t + beats[i - 1].t) / 2; if (t >= t0 && t <= t0 + 60) pts.push([+(t - t0).toFixed(1), +(60 / (beats[i].t - beats[i - 1].t)).toFixed(1)]); }
+  const typical = pts.map(p => p[1]).sort((p, q) => p - q)[pts.length >> 1];
+  return pts.filter(p => Math.abs(p[1] / typical - 1) < 0.25);
 }
-// one minute of the session: the waves as they were played, as a soft shape, and the pulse as a line over it
-function pulse(c, beats, minute, S, U) {
-  const d = devicePixelRatio || 1, w = c.width = c.clientWidth * d, h = c.height = c.clientHeight * d, k = c.getContext('2d'), t0 = minute * 60;
-  const X = t => (t - t0) / 60 * w, level = t => {
-    let i = S.length - 1; while (i > 0 && S[i] > t) i--;
-    const a = S[i], b = U[i] > a ? U[i] : a + 4, e = S[i + 1] > b ? S[i + 1] : b + 6, u = t < a ? 0 : t < b ? (t - a) / (b - a) : Math.max(0, 1 - (t - b) / (e - b));
-    return u * u * (3 - 2 * u);
-  };
-  k.fillStyle = '#b79bff33'; k.beginPath(); k.moveTo(0, h);
-  for (let i = 0; i <= 240; i++) k.lineTo(X(t0 + i / 4), h * 0.96 - level(t0 + i / 4) * h * 0.82);
-  k.lineTo(w, h); k.fill();
-  let pts = []; for (let i = 1; i < beats.length; i++) if (beats[i].real && beats[i - 1].real) { const t = (beats[i].t + beats[i - 1].t) / 2; if (t >= t0 && t <= t0 + 60) pts.push([t, 60 / (beats[i].t - beats[i - 1].t)]); }
-  const typical = pts.map(p => p[1]).sort((p, q) => p - q)[pts.length >> 1]; pts = pts.filter(p => Math.abs(p[1] / typical - 1) < 0.25);
-  if (pts.length < 2) return;
-  const lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1])), Y = v => h * 0.9 - (v - lo) / (hi - lo || 1) * h * 0.8;
-  k.strokeStyle = '#ff8f8f'; k.lineWidth = 2 * d; k.lineJoin = 'round'; k.beginPath();
-  pts.forEach((p, i) => i && p[0] - pts[i - 1][0] < 2.2 ? k.lineTo(X(p[0]), Y(p[1])) : k.moveTo(X(p[0]), Y(p[1]))); k.stroke();
+// the breaths as they were sounded in that minute: when each began, when it turned, and when it ended
+function guide(S, U, minute) {
+  const t0 = minute * 60;
+  return S.map((a, i) => { const b = U[i] > a ? U[i] : a + 4; return [a, b, S[i + 1] > b ? S[i + 1] : b + 6]; }).filter(g => g[2] > t0 && g[0] < t0 + 60).map(g => g.map(t => +(t - t0).toFixed(1)));
 }
 // the whole session as one small zip file, made on the phone
 async function zip(name, text) {
@@ -245,8 +225,13 @@ for (const b of document.querySelectorAll('#more .pick button')) b.onclick = () 
   for (const o of pick.children) o.setAttribute('aria-checked', o === b && !was);
   if (was) delete answers[pick.dataset.key]; else answers[pick.dataset.key] = b.textContent;
 };
+// from the closing screen back to the first one, with the last report and its data still at hand
+function home() {
+  document.body.classList.remove('done'); $('report').hidden = true; $('len').hidden = $('sound').hidden = false; $('go').textContent = 'Start';
+  show('One even wave', 'Lie on your back, phone flat on your chest.', 'Do not use with a pacemaker or other implanted heart device. For relaxation, not medical use. If you feel dizzy, breathe normally.'); scrollTo(0, 0);
+}
 $('see').onclick = () => { const note = $('note').value.trim(); if (note) answers.note = note; reading(); };
 $('yes').onclick = () => answer(true); $('no').onclick = () => answer(false);
-$('go').onclick = () => { if (running) { finish(true); show('Stopped', 'Tap Try again when you are ready.'); } else start(); };
+$('go').onclick = () => { if (running) { finish(true); show('Stopped', 'Tap Try again when you are ready.'); } else if (document.body.classList.contains('done')) home(); else start(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && running) { finish(true); show('Stopped', 'The page has to stay open during the test.'); } });
 Calm.settings($('sound'), { voice: ['deep', 'warm'], guide: ['tone', 'sea'], heart: ['off', 'on'], theta: ['off', 'on'] });

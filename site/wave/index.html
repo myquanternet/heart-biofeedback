@@ -15,34 +15,12 @@
 <div class="pic" id="live"><img src="/heart.webp" alt=""></div>
 <div id="sea"><i></i></div>
 </div>
-<div id="heart" hidden>
-<div class="pair">
-<figure><div class="pic" id="pic"><img src="/heart.webp" alt=""></div><figcaption>You now</figcaption></figure>
-<figure><div class="pic goal" style="--h:280"><img src="/heart.webp" alt=""></div><figcaption>The goal</figcaption></figure>
-</div>
-<div class="scale" id="scale" role="img"><i id="dot"></i></div>
-<div class="ends"><span>Low</span><span>High</span></div>
-</div>
 <h1 id="title" role="status">One even wave</h1>
 <div id="big" hidden></div>
 <p id="text"></p>
 <div id="intro">
 <p>Bring your heart and your breath into one rhythm. Lie on your back, phone flat on your chest, and let the voice guide you. Earphones or a low volume are fine.</p>
 <p><a href="/about/#chest">How it works</a></p>
-</div>
-<div id="bentov" hidden>
-<h2>Your session</h2>
-<dl>
-<div><dt>Pulse swing</dt><dd id="b1"></dd></div>
-<div><dt>Steadiness</dt><dd id="b2"></dd></div>
-<div><dt>Heart rate</dt><dd id="b3"></dd></div>
-<div><dt>HRV at rest</dt><dd id="b5"></dd></div>
-<div><dt>Bentov's body wave</dt><dd id="b4"></dd></div>
-</dl>
-</div>
-<div id="mins" hidden>
-<div>Resonance, minute by minute <b id="v1"></b></div><canvas id="m1"></canvas>
-<div id="best"></div><canvas id="c1"></canvas>
 </div>
 <div id="ask" hidden><button id="yes">Yes</button><button id="no">No</button></div>
 <div id="more" hidden>
@@ -52,8 +30,9 @@
 <div class="pick" data-key="itself" role="radiogroup" aria-labelledby="qSelf"><button role="radio" aria-checked="false">By itself</button><button role="radio" aria-checked="false">I steered it</button><button role="radio" aria-checked="false">Not sure</button></div>
 <p id="qWhen">When was it?</p>
 <div class="pick" data-key="when" role="radiogroup" aria-labelledby="qWhen"><button role="radio" aria-checked="false">During the breathing</button><button role="radio" aria-checked="false">In the quiet after</button><button role="radio" aria-checked="false">Not sure</button></div>
-<button id="see">See your score</button>
+<button id="see">Done</button>
 </div>
+<a class="see" id="report" hidden>See your session</a>
 <div id="len" class="pick" role="radiogroup" aria-label="Session length">
 <button role="radio" aria-checked="false" data-min="5">5 min</button>
 <button role="radio" aria-checked="true" data-min="10">10 min</button>
@@ -69,6 +48,7 @@
 <script src="session.js"></script>
 <script src="/heart3d.js"></script>
 <script src="/history.js"></script>
+<script src="/report.js"></script>
 <script src="/calm.js"></script>
 <script src="app.js"></script>
 <script>document.querySelectorAll(".pic").forEach(window.Heart3D)</script>
