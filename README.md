@@ -11,11 +11,15 @@ The front camera reads the pulse from the face. A turning 3D glass heart beats w
 **Chest app** — https://heart-biofeedback.vercel.app/wave/
 The phone lies on the chest and its motion sensors feel each heartbeat. A rising and falling sound, timed by the heartbeats, and a soft voice guide the breath. A session lasts 5, 10 or 15 minutes. The heart turns and takes the colour of the live resonance. At the end there is a report with the score, minute by minute.
 
+**Research version of the chest app** — `/research/`
+Compares four kinds of session in random order (natural breathing, a fixed pace, a personal pace, a heart-timed pace), with the same length, voice and sound. It adds a measure of how closely heartbeats keep step with the breath (CRPS), always shown next to what chance alone would give. The plan, and a trap in the measurement, are in [RESEARCH.md](RESEARCH.md#10-the-research-version).
+
 ## Folders
 
 - `site/` is exactly what is live. To publish, deploy this folder as a static site (on Vercel: project `heart-biofeedback`, root directory `site`).
   - files at its top: the camera app, built and made small
   - `site/wave/`: the chest app, plain source (no build step)
+  - `site/research/`: the research version, plain source. `app.js` runs the sessions, `study.js` keeps the random plan and the results, `measure.js` holds the measurements. It uses `site/wave/session.js` for the heartbeat
   - `site/about/`: the longer explanation that both apps link to
   - `site/chest/`: a 30-second check of whether the phone can feel the heart, and a helper the chest app uses
 - `camera-source/` is the readable source of the camera app.
@@ -37,6 +41,7 @@ The studies behind the apps, what remains unproven, and what we found while buil
 
 - Camera pictures and sensor readings stay on the phone. A session file is made only when the person taps "Save data" (chest app), or "Save file" or "Share" (camera app).
 - "Your sessions" (`history.js`) keeps a short list of past sessions, with the numbers for their reports and the answers given in the chest app, only in the browser's own storage. It can be saved as a file or deleted there.
+- The research version keeps its plan, answers and results only in the browser's own storage. Files are made only when the person taps.
 - Do not use the chest app with a pacemaker or another implanted heart device: the phone lies on the chest.
 - For relaxation only. If you feel dizzy, breathe normally.
 

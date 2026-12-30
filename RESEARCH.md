@@ -17,7 +17,10 @@ This page is background for a relaxation tool. It is not medical advice, and nei
 | Binaural beats at 7 Hz bring the brain to 7 Hz | **Mixed.** Five of 14 studies in a systematic review fitted the idea, eight did not, one was mixed |
 | Heart–breath resonance brings the brain to 7 Hz | **Not shown.** No study we know of tests the whole chain |
 | Bentov's 7 Hz body wave leads to a special state of consciousness | **Hypothesis.** We found no independent confirmation |
-| These apps help a person enter the hypnagogic state | **Not tested yet** |
+| Heartbeats keep closer step with the breath in deep sleep than when awake (phase synchronization, CRPS) | **Supported** by overnight recordings of 112 and 189 healthy people |
+| Bringing heart and breath into step helps a person fall asleep | **Not tested.** The step may be a result of sleep, not its cause |
+| Slow breathing before bed shortens the time to fall asleep | **Promising but thin.** People report better sleep; measured sleep is inconclusive |
+| These apps help a person enter the hypnagogic state | **Not tested yet.** The [research version](#10-the-research-version) is built to test it |
 
 ## Four rhythms that are easy to confuse
 
@@ -84,7 +87,16 @@ Itzhak Bentov (*Stalking the Wild Pendulum*, 1977) sat people on a device that f
 
 The 1983 US Army "Gateway" report repeats Bentov's model. It is not independent evidence. We know the book through summaries and project notes, not from a full reading.
 
-**For the apps:** the chest app shows Bentov's wave as an experimental side reading. It does not affect the score.
+**What sensors on the chest show**
+
+| Study | What it found | Limits | Checked |
+|---|---|---|---|
+| [Gupta et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7015926/) | A small sensor on the chest picks up the movement of each heartbeat (below 20 Hz) and of the breath (below 1 Hz) | Three patients and six healthy people. A special sensor, not a phone | Text |
+| [Chest vibration in breathing and breath hold, 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11297340/) | According to our notes: breathing changes the size and shape of the heartbeat's vibration | We could not open it | Not read |
+
+A heartbeat is a short knock, not a smooth wave. A knock that repeats once a second holds energy at every whole multiple of its rate, also near 7 Hz. So finding 7 Hz is expected and shows no special resonance. Two questions tell more. When the pulse changes, does the peak **move with it** (a multiple of the heartbeat) or **stay** (a rate that belongs to the chest or the phone)? And is it stronger in sessions with a hypnagogic "Yes"? Staying near 7 Hz would still not prove Bentov right, because an ordinary knock on a soft chest can ring at a fixed rate too.
+
+**For the apps:** the chest app shows Bentov's wave as an experimental side reading. It does not affect the score. The research version asks the first question in every session.
 
 ## 4. The hypnagogic state
 
@@ -103,6 +115,28 @@ This is the drifting state between waking and sleep, often with images, sounds o
 | [Haar Horowitz et al. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10185495) | 49 people. Creativity scores were higher after a nap, and highest with a cued theme | 12 or 13 people in each group | Text |
 
 Listed in our notes but not read: [Hori 1985](https://pubmed.ncbi.nlm.nih.gov/4019057/), [Tanaka et al. 1998](https://pubmed.ncbi.nlm.nih.gov/9628119/), [Hayashi et al. 1999](https://pubmed.ncbi.nlm.nih.gov/10483662/), and a [dream EEG database, 2025](https://www.nature.com/articles/s41467-025-61945-1).
+
+### Heart and breath in step, and falling asleep
+
+Two different things are easy to mix up:
+
+- **RSA** (respiratory sinus arrhythmia): the pulse speeds up and slows down with the breath. Our resonance score measures this.
+- **CRPS** (cardiorespiratory phase synchronization): the heartbeats keep falling on the **same places** of the breath, breath after breath. For example, always four beats a breath at the same four moments.
+
+One can be there without the other.
+
+| Study | What it found | Limits | Checked |
+|---|---|---|---|
+| [Bartsch et al. 2007](https://arxiv.org/pdf/physics/0701326) | 112 healthy people, whole nights. In step 3.8% of the time in non-REM sleep, 1.6% awake and 0.6% in REM | Even at its highest it is a small part of the time. Pairing the heart of one person with the breath of another still gave about 1% | Text |
+| [Bartsch et al. 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3387128/) | 189 healthy people. In step 3.1% of the time in REM, 4.8% awake, 8.5% in light sleep, 12.8% in deep sleep. About ten times more sensitive to sleep stage than RSA | Says nothing about the moment of falling asleep, or about cause | Text |
+| [Bartsch et al. 2014](https://pubmed.ncbi.nlm.nih.gov/25664348/) | RSA, CRPS and a third form of coupling come and go separately and can exist side by side | Same research group and kind of recordings | Summary |
+| [Rzeczinski et al. 2002](https://eprints.lancs.ac.uk/id/eprint/31815/1/PRE2002PacedResp.pdf) | Six people breathed at set paces of 3 to 30 a minute. Heart and breath fell into step mostly at 9 to 30 breaths a minute | Only partly repeated on another day. **Six breaths a minute, our pace, lies outside that range** | Text |
+| [Tsai et al. 2015](https://pubmed.ncbi.nlm.nih.gov/25234581/) | 14 people with insomnia and 14 good sleepers. Twenty minutes of breathing at six a minute before bed shortened the time to fall asleep in those with insomnia | Small, and insomnia was self-reported | Summary |
+| [Sakakibara et al. 2013](https://pubmed.ncbi.nlm.nih.gov/23959190/) | 45 healthy young adults in three groups. Vagal heart activity in sleep rose only after heart rate variability biofeedback, not after autogenic training or nothing | It did not test falling asleep | Summary |
+| [Eide et al. 2026](https://doi.org/10.1016/j.smrv.2026.102284) | Review of nine studies, 457 people. Reported sleep improved; measured sleep was inconclusive | We know it only through another site's account of the abstract | Not read |
+| [The difficulty of staying awake during alpha/theta training, 2015](https://pubmed.ncbi.nlm.nih.gov/25835580/) | 40 people. 95% of them slept at some point during training. Only about two thirds of judgements about having slept were right | Another kind of training | Summary |
+
+**What follows, and what does not.** Heart and breath come into step more in sleep. Whether bringing them into step helps sleep along is an open question, and nobody has tied it to hypnagogic experience. It can be tested.
 
 **For the apps:** the chest app asks one yes/no question after each session. That records an experience. It cannot confirm a sleep stage or say when it happened. A falling pulse is a possible clue, not a detector.
 
@@ -180,6 +214,60 @@ It is not a recognised medical measure. Use it to compare a person with themselv
 5. **Does the brain follow?** Only EEG can answer this. Choose the band around 7 Hz in advance and compare it with its neighbours.
 
 **What would prove the main idea wrong:** if "Yes" is no more common after adaptive sessions than after a fixed slow pace, the adaptation adds nothing.
+
+## 10. The research version
+
+A separate version of the chest app for the questions above. It is in `site/research/`. Versions 1 and 2 are unchanged.
+
+### Four kinds of session
+
+| Kind | What times the breath | What it is for |
+|---|---|---|
+| Natural | nothing | The baseline |
+| Fixed | a clock, six breaths a minute | Slow breathing alone |
+| Personal | a clock, at the pace this person's pulse follows best | Does a personal pace add anything? |
+| Heart-timed | the person's own heartbeats, with the same aim of six a minute | Does live heart feedback add anything? |
+
+Before the study, one session tries five paces (6.5 to 4.5 a minute, two minutes each) to find the personal one. Then come 12 sessions of 15 minutes: three rounds, each with all four kinds in random order. Length, voice, body scan, background sound and screen are the same in every kind. The 7 Hz background, the audible heartbeat and all live feedback are off. The app does not name the kind, and holds the numbers back until the end, although a person can of course tell a guide from no guide. A stopped session is noted and comes again as the same kind.
+
+Each session has three parts: two minutes of the person's own breathing, about nine minutes in the middle, and three quiet minutes of their own breathing. Then comes one question: *Were you in a hypnagogic state at any point during this session?* Yes or no.
+
+### A trap in the measurement
+
+In the heart-timed kind the guide counts each breath in heartbeats. Whoever follows it well is in step **because of the guide**. In a simulated session with a perfect follower and no natural coupling, CRPS read 97% in the middle, and 0% in the same session's quiet end. So:
+
+- CRPS in the **middle** only shows how well the guide was followed.
+- CRPS in the **quiet end**, where nothing sounds a pace, is the fair measure in all four kinds. It is the one to compare.
+
+### What is measured
+
+All of it uses the breath as it was really taken, read from the slow tilt of the phone, and never the breath that was asked for.
+
+- **Breaths a minute** and **pulse**.
+- **RSA score**: `100 × (1 − e^(−swing / 8)) × steadiness`, as in the resonance score, but against the measured breath. The two are not the same number.
+- **CRPS**: the share of time in which the beats keep their places in the breath, for any number from 2 to 16 beats a breath, over at least 30 seconds and five breaths. Beats the phone did not feel are left out, because the app fills them in from the rhythm.
+- **Chance**: the same sum, with the heartbeats shifted in time against the breath, 60 times. Some step always comes about by chance, so CRPS means nothing without this number next to it. "More than chance" means closer in step than 95% of the shifted copies.
+- **Vibration from 1 to 20 Hz**, the share of its energy near 7 Hz, and whether its peak moves with the pulse.
+- **Signal quality**: how many heartbeats and breaths were clearly read.
+
+### What simulation says
+
+- With no coupling, the app wrongly said "more than chance" in 6 of 150 simulated sessions, close to the 5% it is meant to allow. A strong natural lock was found every time (60 of 60).
+- A strong pulse swing with the breath (RSA) did not by itself raise CRPS.
+- At six breaths a minute there are about ten beats in a breath, so being in step means keeping each beat's place to about a fifth of a second. A simulated person who followed the heart-timed guide with a wobble of only 0.15 seconds from breath to breath was in step 13% of the time instead of nearly always. So CRPS says little during slow breathing. In the published recordings of sleep, people breathed naturally, with mostly three to six beats a breath.
+- The test whether the vibration moves with the pulse gave the right answer for both simulated cases. It needs a pulse that changes by roughly 10% within the session. Otherwise the app says that it can't tell.
+
+Nothing here has been checked against an ECG or a breathing belt.
+
+### The plan, set before the first session
+
+- **Main comparisons:** heart-timed against fixed (does the feedback add anything?), and fixed against natural (does slow breathing?). The measure is the share of "Yes".
+- **Second:** is CRPS in the quiet end, above its own chance level, higher in sessions with a "Yes"?
+- **Left out** of the second question, but not of the first: sessions in which fewer than 60% of the heartbeats or of the breathing were clear at the quiet end.
+- **What 12 sessions can show:** that the method works, how often "Yes" comes, and how good the readings are. Not which kind is better. To tell 30% "Yes" from 60% reliably takes about 42 sessions of each kind.
+- **What counts against the idea:** if a larger study finds "Yes" no more common after heart-timed than after fixed sessions, the feedback adds nothing to this experience.
+
+A "Yes" is what a person reports. It is not a measured sleep stage.
 
 ---
 

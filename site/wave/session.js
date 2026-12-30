@@ -322,5 +322,5 @@ window.Session = (() => {
     }
     return out;
   }
-  return { Follower, Pacer, phase, minutes, match, hrv, recent, live, swing, breath, Sea, beat };
+  return { Follower, Pacer, phase, refine, minutes, match, hrv, recent, live, swing, breath, Sea, beat };
 })();

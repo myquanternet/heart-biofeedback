@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One even wave: research</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600&family=Frank+Ruhl+Libre:wght@500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="/heart.webp">
+<link rel="stylesheet" href="/wave/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage" role="img" aria-label="A glass heart above one moving wave of light">
+<div class="pic" id="live"><img src="/heart.webp" alt=""></div>
+<div id="sea"><i></i></div>
+</div>
+<p id="tag">Research version</p>
+<h1 id="title" role="status">One even wave</h1>
+<div id="big" hidden></div>
+<p id="text"></p>
+<div id="ask" hidden><button id="yes">Yes</button><button id="no">No</button></div>
+<div id="results" hidden></div>
+<button id="go">Start</button>
+<button id="save" hidden>Save session data</button>
+<div id="home">
+<button id="sound" class="quiet">Voice</button>
+<details id="about"><summary>How the study works</summary>
+<p>First, one session finds the slow pace your pulse follows best. Then come 12 sessions of 15 minutes: three of each of four kinds, in random order. Some guide your breath and some leave it alone.</p>
+<p>The app does not say which kind you are getting, and keeps the numbers back until the twelfth session, because knowing them could change what you notice. After each session it asks one question.</p>
+<p>One session a day, at the same hour and in the same position, gives the fairest comparison. The 7 Hz background and the audible heartbeat are off here.</p>
+<p>Twelve sessions are a pilot. They show whether the method works, not whether one kind is better.</p>
+<p><a href="https://github.com/myquanternet/heart-biofeedback/blob/research/RESEARCH.md#10-the-research-version">The plan and the measurements</a></p>
+</details>
+<details id="free"><summary>Try one kind</summary>
+<p>These sessions do not count for the study, and you see the numbers at once.</p>
+<div id="kinds"></div>
+</details>
+<details id="kept" hidden><summary>Results</summary>
+<div id="keptBody"></div>
+<button id="csv" class="quiet">Save results as a file</button>
+<button id="reveal" class="quiet" hidden>Show the numbers now</button>
+<button id="wipe" class="quiet">Start the study again</button>
+</details>
+</div>
+<p id="info">Do not use with a pacemaker or other implanted heart device. For relaxation, not medical use. If you feel dizzy, breathe normally.</p>
+<script src="/chest/check.js"></script>
+<script src="/wave/wave.js"></script>
+<script src="/wave/session.js"></script>
+<script src="/heart3d.js"></script>
+<script src="/calm.js"></script>
+<script src="measure.js"></script>
+<script src="study.js"></script>
+<script src="app.js"></script>
+<script>document.querySelectorAll(".pic").forEach(window.Heart3D)</script>
+</body>
+</html>
