@@ -1,6 +1,6 @@
 # Research behind the apps
 
-What is known, what is only an idea, and what we found while building. Last updated 29 December 2026.
+What is known, what is only an idea, and what we found while building. Last updated 30 December 2026.
 
 This page is background for a relaxation tool. It is not medical advice, and neither app is a medical device.
 
@@ -14,6 +14,7 @@ This page is background for a relaxation tool. It is not medical advice, and nei
 | A phone camera can read the pulse from a face | **Works in good light and stillness**, and is much weaker with movement |
 | Slow breathing makes people feel better than a convincing placebo | **Not shown** in the largest controlled trial we found |
 | Slow breathing raises theta brain waves (about 4–8 Hz) | **Mixed.** Some studies find a rise, and a systematic review found a fall |
+| Binaural beats at 7 Hz bring the brain to 7 Hz | **Mixed.** Five of 14 studies in a systematic review fitted the idea, eight did not, one was mixed |
 | Heart–breath resonance brings the brain to 7 Hz | **Not shown.** No study we know of tests the whole chain |
 | Bentov's 7 Hz body wave leads to a special state of consciousness | **Hypothesis.** We found no independent confirmation |
 | These apps help a person enter the hypnagogic state | **Not tested yet** |
@@ -118,6 +119,18 @@ Some users said that hearing their heartbeat made them tense, and that the waves
 **For the apps:** the heartbeat is silent unless the person turns it on. In-breath and out-breath are two different sounds, so either can be recognised at any moment. The voice names each breath at first and then steps back. That this is calmer is **our expectation, from users' comments. It has not been tested.** A fair test is to let the same people try both versions in random order and ask how tense they feel before and after.
 
 **Still to check on a real phone:** a phone's speaker shakes the phone a little. The breathing sound has nothing below about 190 Hz to keep this small, but its effect on the heartbeat reading has not been measured.
+
+### The 7 Hz binaural background
+
+An optional background in version 2: 146.5 Hz in the left ear, 153.5 Hz in the right.
+
+| Study | What it found | Limits | Checked |
+|---|---|---|---|
+| [Ingendoh et al. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10198548) | Systematic review of 14 EEG studies of binaural beats, ten of them with theta. Five fitted the idea that the brain follows the beat, eight did not, one was mixed. All studies that hid the beat in pink noise found nothing | Methods differed so much that the authors see no clear trend | Text |
+| [Orozco Perez et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7082494) | 16 people, a 7 Hz beat (396.5 and 403.5 Hz). The brain followed it, but less than an ordinary 7 Hz beat heard by both ears. **Mental relaxation and absorption did not change** | Small. Its tones were higher than ours | Text |
+| [Garcia-Argibay et al. 2019](https://pubmed.ncbi.nlm.nih.gov/30073406/) | Meta-analysis of 22 studies on memory, attention, anxiety and pain: a medium effect (g = 0.45), including less anxiety. Longer listening, and listening before the task, worked better | Many kinds of beat, not 7 Hz in particular | Summary |
+
+**For the apps:** the background is a sound some people may like. We do not claim that it creates theta waves or a hypnagogic state. It is off by default, and saved chest sessions note whether it was on, so that sessions with and without it can be compared. The tones are not hidden in noise. We chose low tones because they seem gentler and stay clear of the breathing sound. No study tells us that they work as well as higher ones.
 
 ## 6. Measuring with a phone
 

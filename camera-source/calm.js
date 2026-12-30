@@ -33,7 +33,8 @@ window.Calm = (function () {
   var CHOICES = {
     voice: ['Voice', [['deep', 'Deep'], ['warm', 'Warm'], ['off', 'Off']]],
     guide: ['Breathing sound', [['tone', 'Soft tone'], ['sea', 'Sea waves'], ['off', 'Off']]],
-    heart: ['Heartbeat', [['off', 'Off'], ['on', 'On']]]
+    heart: ['Heartbeat', [['off', 'Off'], ['on', 'On']]],
+    theta: ['7 Hz binaural background', [['off', 'Off'], ['on', 'On']], 'Needs stereo headphones, one in each ear.']
   };
   function get(key) {
     var all = CHOICES[key][1].map(function (c) { return c[0]; }), v = null;
@@ -125,6 +126,19 @@ window.Calm = (function () {
     };
   }
 
+  /* The 7 Hz background: one steady quiet tone in the left ear and another, 7 Hz higher, in the right. Neither ear hears a beat;
+     it arises in the listener, so it needs stereo headphones. Through a loudspeaker the two would mix in the air into a real throb,
+     which could also shake a phone on the chest, so it is off unless the person chooses it. Both tones lie below the breathing
+     sound (196 Hz and up), so that the two do not beat against each other. */
+  var LEFT = 146.5, BEAT = 7;
+  function Theta(ac, to, vol, rise) {
+    var join = ac.createChannelMerger(2), g = ac.createGain(), t = ac.currentTime, src = [LEFT, LEFT + BEAT].map(function (f, ear) {
+      var o = ac.createOscillator(); o.frequency.value = f; o.connect(join, 0, ear); o.start(t); return o;
+    });
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + (rise || 8)); join.connect(g); g.connect(to);
+    return { stop: function (ease) { var t = ac.currentTime; ease = ease || 1.5; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, ease); src.forEach(function (o) { o.stop(t + 6 * ease); }); } };
+  }
+
   /* What the voice says, breath by breath. First only the breathing itself, then once through the body, and after that less and less.
      every: 1 leads through the body on every breath, 2 on every other one, with "softly in, and slowly out" between.
      look(urgent) may answer with a line that fits the moment. ask(turn, i, late) gives the line for this turn of breath i, or null. */
@@ -149,26 +163,28 @@ window.Calm = (function () {
   }
 
   /* The small window with the choices. keys: which ones this app offers, with the values it knows. */
-  var ac = null, trial = null;
+  var ac = null, trial = null, drone = null;
+  function silence() { if (drone) drone.stop(0.1); if (trial) trial.close(); drone = trial = null; }
   function sample(key, v) {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
-    if (trial) trial.close(); trial = null;
+    silence();
     if (v === 'off' || key === 'heart') return;
     var room = trial = Room(ac);
     if (key === 'voice') room.say('arrive');
+    if (key === 'theta') drone = Theta(ac, room.out, 0.08, 1.5);
     if (key === 'guide' && v === 'tone') { var t = Tone(ac, room.bed, 0.2), a = ac.currentTime + 0.1; t.turn('in', a, 3.5); setTimeout(function () { if (trial === room) t.turn('out', a + 3.5, 5); }, 3300); setTimeout(t.stop, 9000); }
   }
   function settings(button, offer) {
     var box = document.createElement('dialog'), style = document.createElement('style');
     style.textContent = '#calm{width:min(100% - 32px,380px);border:1px solid #322d3d;border-radius:20px;background:#17141d;color:#ece8f2;padding:20px;font:400 17px/1.35 "Assistant",system-ui,sans-serif;text-align:left}' +
       '#calm::backdrop{background:rgba(7,6,10,.7)}#calm p{margin:0 0 8px;max-width:none}#calm div{display:flex;gap:8px;margin:0 0 18px}' +
-      '#calm button{appearance:none;flex:1;border:0;border-radius:999px;background:transparent;color:#a39cb1;box-shadow:inset 0 0 0 1.5px #453d55;font:600 16px/1.1 "Assistant",system-ui,sans-serif;padding:14px 6px;cursor:pointer}' +
+      '#calm small{display:block;color:#a39cb1;font-size:14px}#calm button{appearance:none;flex:1;border:0;border-radius:999px;background:transparent;color:#a39cb1;box-shadow:inset 0 0 0 1.5px #453d55;font:600 16px/1.1 "Assistant",system-ui,sans-serif;padding:14px 6px;cursor:pointer}' +
       '#calm button[aria-checked="true"]{background:#b79bff;color:#140a26;box-shadow:none}#calm .done{width:100%;color:#ece8f2}';
     box.id = 'calm'; box.setAttribute('aria-label', 'Sound'); document.head.append(style);
     Object.keys(offer).forEach(function (key) {
       var p = document.createElement('p'), row = document.createElement('div'), now = get(key);
       if (offer[key].indexOf(now) < 0) now = offer[key][0];
-      p.textContent = CHOICES[key][0]; row.setAttribute('role', 'radiogroup'); row.setAttribute('aria-label', CHOICES[key][0]);
+      p.textContent = CHOICES[key][0]; if (CHOICES[key][2]) { var hint = document.createElement('small'); hint.textContent = CHOICES[key][2]; p.append(hint); } row.setAttribute('role', 'radiogroup'); row.setAttribute('aria-label', CHOICES[key][0]);
       CHOICES[key][1].forEach(function (c) {
         if (offer[key].indexOf(c[0]) < 0) return;
         var b = document.createElement('button'); b.type = 'button'; b.textContent = c[1]; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', c[0] === now);
@@ -178,9 +194,9 @@ window.Calm = (function () {
       box.append(p, row);
     });
     var done = document.createElement('button'); done.type = 'button'; done.className = 'done'; done.textContent = 'Done'; done.onclick = function () { box.close(); };
-    box.append(done); box.onclose = function () { if (trial) trial.close(); trial = null; };
+    box.append(done); box.onclose = silence;
     document.body.append(box); button.onclick = function () { box.showModal(); };
   }
   if (get('voice') !== 'off') load(null, get('voice'));
-  return { get: get, load: load, Room: Room, Tone: Tone, Script: Script, settings: settings, VOICES: VOICES, WORDS: WORDS };
+  return { get: get, load: load, Room: Room, Tone: Tone, Theta: Theta, Script: Script, settings: settings, VOICES: VOICES, WORDS: WORDS };
 })();

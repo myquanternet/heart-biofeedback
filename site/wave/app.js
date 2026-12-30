@@ -10,7 +10,7 @@ function setLength(m) {
   for (const b of document.querySelectorAll('#len button')) b.setAttribute('aria-checked', +b.dataset.min === m);
 }
 setLength(minutes);
-let ac, room, lock, timer, rows = [], on = false, mark = {}, running = false, gotEvent = false, sea = null, script = null, follow = null, pace = null, sounded = [], cues = [], facts = {}, answers = {}, begun = 0;
+let ac, room, lock, timer, rows = [], on = false, mark = {}, running = false, gotEvent = false, sea = null, theta = null, script = null, follow = null, pace = null, sounded = [], cues = [], facts = {}, answers = {}, begun = 0;
 const log = window.__log = [];
 function bowl(times) { for (let i = 0; i < times; i++) room.bowl(330 - 66 * i, 0.3, 1.6 * i); log.push('bowl' + times); }
 // The breathing sound: tones that climb and sink, or the sea waves of version 1. turn() is told of each change of breath, level() of every heartbeat.
@@ -19,6 +19,9 @@ function startGuide() {
   if (kind === 'sea') { const w = Session.Sea(ac, room.bed, SEA); sea = { turn() {}, level: w.set, stop: w.stop }; }
   else { const w = Calm.Tone(ac, room.bed, TONE); sea = { turn: w.turn, level() {}, stop: w.stop }; }
 }
+// the 7 Hz background runs from the first guided breath through the quiet part, to the end
+function startTheta() { if (mark.theta) theta = Calm.Theta(ac, room.out, 0.08); }
+function stopTheta(ease) { if (theta) theta.stop(ease); theta = null; }
 function stopGuide() { if (sea) sea.stop(); sea = null; }
 function say(line, vol) { log.push(line); room.say(line, vol); }
 function onMotion(e) {
@@ -121,6 +124,7 @@ function finish(quiet) {
   if (lock) { lock.release().catch(() => {}); lock = null; }
   document.body.classList.remove('run');
   if (quiet) { tint(100); stopGuide(); room.close(); }
+  stopTheta(quiet ? 0.3 : 1.5);
   $('big').hidden = true; $('len').hidden = $('sound').hidden = !quiet; $('go').textContent = 'Try again';
 }
 async function start() {
@@ -132,7 +136,7 @@ async function start() {
     if (ok !== 'granted') return show('Motion access is off', 'Allow motion sensors for this site in your browser, then reload the page.');
   }
   try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}
-  running = true; gotEvent = false; rows = []; mark = { minutes, version: 2, voice: Calm.get('voice'), heart: Calm.get('heart') === 'on' }; sounded = []; cues = []; facts = {}; answers = {}; $('len').hidden = $('sound').hidden = $('save').hidden = $('intro').hidden = $('ask').hidden = $('more').hidden = true; begun = Date.now(); document.body.classList.remove('done'); document.body.classList.add('run'); tint(null); scrollTo(0, 0); $('heart').hidden = $('bentov').hidden = $('mins').hidden = true; $('big').hidden = false; $('go').textContent = 'Stop';
+  running = true; gotEvent = false; rows = []; mark = { minutes, version: 2, voice: Calm.get('voice'), heart: Calm.get('heart') === 'on', theta: Calm.get('theta') === 'on' }; sounded = []; cues = []; facts = {}; answers = {}; $('len').hidden = $('sound').hidden = $('save').hidden = $('intro').hidden = $('ask').hidden = $('more').hidden = true; begun = Date.now(); document.body.classList.remove('done'); document.body.classList.add('run'); tint(null); scrollTo(0, 0); $('heart').hidden = $('bentov').hidden = $('mins').hidden = true; $('big').hidden = false; $('go').textContent = 'Stop';
   window.addEventListener('devicemotion', onMotion);
   show('Lie down, phone on your chest', 'There is nothing to get right.'); say('lie');
   const steps = [
@@ -143,7 +147,7 @@ async function start() {
     [A0, () => { on = true; mark.a0 = rows.length; }],
     [A1, () => { mark.a1 = rows.length; show('Breathe with the sound', 'In as it rises. Out as it falls. Softly, into the belly.'); say('tones'); }]
   ];
-  steps.push([G0, () => { mark.g0 = rows.length; startGuide(); startHeart(); startBreath(); }]);
+  steps.push([G0, () => { mark.g0 = rows.length; startGuide(); startTheta(); startHeart(); startBreath(); }]);
   steps.push([G1, () => { mark.g1 = rows.length; follow = null; pace = null; stopGuide(); show('Let your breath be', 'Stay still for a moment.'); say('quiet'); }]);
   steps.push([B0, () => { mark.b0 = rows.length; }]);
   steps.push([B1, () => { finish(false); bowl(2); setTimeout(() => { if (!running) say('end'); }, 3200); ask(); }]);
@@ -245,4 +249,4 @@ $('see').onclick = () => { const note = $('note').value.trim(); if (note) answer
 $('yes').onclick = () => answer(true); $('no').onclick = () => answer(false);
 $('go').onclick = () => { if (running) { finish(true); show('Stopped', 'Tap Try again when you are ready.'); } else start(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && running) { finish(true); show('Stopped', 'The page has to stay open during the test.'); } });
-Calm.settings($('sound'), { voice: ['deep', 'warm'], guide: ['tone', 'sea'], heart: ['off', 'on'] });
+Calm.settings($('sound'), { voice: ['deep', 'warm'], guide: ['tone', 'sea'], heart: ['off', 'on'], theta: ['off', 'on'] });
