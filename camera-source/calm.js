@@ -1,25 +1,26 @@
-/* Version 2: everything a person hears, shared by both apps. A soft low voice, a breathing sound that rises on the in-breath
-   and falls on the out-breath, and a bowl instead of beeps. The heartbeat is silent unless the person turns it on. */
+/* Version 2: everything a person hears, shared by both apps. A soft low voice, a high bell for the in-breath and a low
+   one for the out-breath, and a bowl instead of beeps. The heartbeat is silent unless the person turns it on. */
 window.Calm = (function () {
   'use strict';
   // each line: where it starts in the recording and how long it is, for each voice; and its words in case the recording cannot be loaded
   var VOICES = {
-    deep: { url: 'https://d2ol7oe51mr4n9.cloudfront.net/user_31gD2ozh82w9IncsJufZdRaVCuj/e813e2eb-a278-4e42-bd73-8378818d0994.mp3', at: {
+    deep: { url: 'https://d2ol7oe51mr4n9.cloudfront.net/user_31gD2ozh82w9IncsJufZdRaVCuj/d22ac852-0b8d-4a62-b523-5a84935ab0fa.mp3', at: {
       'arrive': [0.3, 2.41], 'normal': [3.06, 3.73], 'tones': [7.14, 10.53], 'in': [18.02, 1.14], 'out': [19.51, 1.39], 'in2': [21.25, 1.33], 'out2': [22.93, 1.9],
       'face': [25.18, 1.75], 'jaw': [27.28, 2.0], 'shoulders': [29.63, 1.87], 'arms': [31.85, 2.79], 'belly': [34.99, 2.12], 'legs': [37.46, 3.36], 'whole': [41.17, 2.89],
       'ease': [44.41, 1.89], 'wander': [46.65, 5.92], 'nowhere': [52.92, 2.41], 'nothing': [55.68, 3.61], 'follows': [59.64, 2.28], 'deeper': [62.27, 3.84], 'heavy': [66.46, 3.17],
-      'move': [69.98, 5.47], 'again': [75.8, 2.28], 'quiet': [78.43, 4.82], 'end': [83.6, 6.05], 'ring': [90.0, 3.68], 'lie': [94.03, 4.9], 'letgo': [99.28, 5.41]
+      'move': [69.98, 5.47], 'again': [75.8, 2.28], 'quiet': [78.43, 4.82], 'end': [83.6, 6.05], 'ring': [90.0, 3.68], 'lie': [94.03, 4.9], 'letgo': [99.28, 5.41], 'bells': [105.55, 12.1]
     } },
-    warm: { url: 'https://d2ol7oe51mr4n9.cloudfront.net/user_31gD2ozh82w9IncsJufZdRaVCuj/c81c5eb1-53db-4b88-8879-8dae8245cb2d.mp3', at: {
+    warm: { url: 'https://d2ol7oe51mr4n9.cloudfront.net/user_31gD2ozh82w9IncsJufZdRaVCuj/b644be5a-68a3-4bdd-b2c3-cc423fc69340.mp3', at: {
       'arrive': [0.3, 3.25], 'normal': [3.9, 5.3], 'tones': [9.55, 12.73], 'in': [22.63, 1.1], 'out': [24.08, 1.73], 'in2': [26.16, 1.48], 'out2': [27.99, 2.88],
       'face': [31.22, 1.88], 'jaw': [33.45, 2.06], 'shoulders': [35.86, 2.13], 'arms': [38.34, 3.5], 'belly': [42.19, 2.14], 'legs': [44.68, 4.58], 'whole': [49.61, 3.46],
       'ease': [53.42, 2.39], 'wander': [56.16, 6.0], 'nowhere': [62.51, 2.35], 'nothing': [65.21, 4.84], 'follows': [70.4, 2.7], 'deeper': [73.45, 4.62], 'heavy': [78.42, 4.29],
-      'move': [83.06, 6.28], 'again': [89.69, 2.97], 'quiet': [93.01, 6.84], 'end': [100.2, 8.16], 'ring': [108.71, 4.34], 'lie': [113.4, 5.42], 'letgo': [119.17, 5.56]
+      'move': [83.06, 6.28], 'again': [89.69, 2.97], 'quiet': [93.01, 6.84], 'end': [100.2, 8.16], 'ring': [108.71, 4.34], 'lie': [113.4, 5.42], 'letgo': [119.17, 5.56], 'bells': [125.59, 11.9]
     } }
   };
   var WORDS = {
     lie: 'Lie on your back, and rest the phone on your chest.', arrive: 'There is nothing to get right here.', normal: 'For now, just breathe as you normally do.',
     tones: 'In a moment, you will hear a soft sound. When it rises, breathe in. When it falls, breathe out.',
+    bells: 'In a moment, you will hear two soft bells. With the high bell, breathe in. With the low bell, breathe out.',
     'in': 'Breathe in.', out: 'And breathe out.', in2: 'Softly in.', out2: 'And slowly out.',
     face: 'Let your face soften.', jaw: 'Let your jaw loosen.', shoulders: 'Let your shoulders sink.', arms: 'Let your arms and hands grow heavy.',
     belly: 'Let your belly be soft.', legs: 'Let your legs rest, heavy and warm.', whole: 'Your whole body is resting now.',
@@ -32,7 +33,7 @@ window.Calm = (function () {
   };
   var CHOICES = {
     voice: ['Voice', [['deep', 'Deep'], ['warm', 'Warm'], ['off', 'Off']]],
-    guide: ['Breathing sound', [['tone', 'Soft tone'], ['sea', 'Sea waves'], ['off', 'Off']]],
+    guide: ['Breathing sound', [['bells', 'Soft bells'], ['sea', 'Sea waves'], ['off', 'Off']]],
     heart: ['Heartbeat', [['off', 'Off'], ['on', 'On']]],
     theta: ['7 Hz binaural background', [['off', 'Off'], ['on', 'On']], 'Needs stereo headphones, one in each ear.']
   };
@@ -92,35 +93,36 @@ window.Calm = (function () {
     };
   }
 
-  /* The breathing sound. In-breath and out-breath are two different sounds, so that either can be known at any moment, not only
-     at the turn: the in-breath is clear, climbs a fifth and grows; the out-breath is darker, sinks lower than it began and fades
-     to nothing, which leaves a short rest before the next breath. A little air moves with each, like someone breathing nearby.
+  /* The breathing sound: a soft bell at each turn of the breath, a high one for in and a low one for out, and quiet air that lasts
+     as long as the breath does. The air grows through the in-breath; through the out-breath it is darker and dies away. Nothing in it
+     slides in pitch or holds a loud note: the first sound of version 2 climbed and sank, and people heard a siren.
      turn(kind, at, len): the breath turns at this moment ('in' or 'out') and is expected to last len seconds. */
-  function Tone(ac, to, vol) {
-    var sr = ac.sampleRate, buf = ac.createBuffer(1, 4 * sr, sr), d = buf.getChannelData(0), now = null, cut = ac.createBiquadFilter();
+  function Bells(ac, to, vol) {
+    var sr = ac.sampleRate, buf = ac.createBuffer(1, 6 * sr, sr), d = buf.getChannelData(0), now = [], cut = ac.createBiquadFilter();
     for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     // below this a phone speaker gives no sound but still shakes the phone, and the chest app reads the heart from that movement
     cut.type = 'highpass'; cut.frequency.value = 190; cut.connect(to);
-    function hush(at, ease) { if (!now) return; now.fade.gain.setTargetAtTime(0, at, ease); now.src.forEach(function (s) { s.stop(at + 8 * ease); }); now = null; }
+    function hush(at, ease) { now.forEach(function (n) { n.fade.gain.setTargetAtTime(0, at, ease); n.src.forEach(function (s) { s.stop(at + 8 * ease); }); }); now = []; }
     return {
       turn: function (kind, at, len) {
-        var up = kind === 'in', fade = ac.createGain(), swell = ac.createGain(), air = ac.createGain(), band = ac.createBiquadFilter(), n = ac.createBufferSource(), src = [n];
+        var up = kind === 'in', fade = ac.createGain(), air = ac.createGain(), band = ac.createBiquadFilter(), n = ac.createBufferSource(), src = [n], g = air.gain;
         at = Math.max(at, ac.currentTime + 0.01); len = Math.max(2, len);
-        hush(at, 0.18);
+        hush(at, 0.5);                                            // the last bell melts into this one
         fade.gain.value = 1; fade.connect(cut);
-        if (up) { swell.gain.setValueAtTime(0, at); swell.gain.linearRampToValueAtTime(0.45, at + 0.5); swell.gain.linearRampToValueAtTime(1, at + len); }
-        else { swell.gain.setValueAtTime(0, at); swell.gain.linearRampToValueAtTime(0.95, at + 0.35); swell.gain.linearRampToValueAtTime(0.4, at + 0.6 * len); swell.gain.linearRampToValueAtTime(0, at + 0.93 * len); }
-        swell.connect(fade);
-        // tones: how many times the ground note, and how loud. No two lie close together: they would throb, and a throb once a second feels like a heartbeat
-        (up ? [[1, 1], [2, 0.3], [3, 0.08]] : [[1, 1.1], [2, 0.12]]).forEach(function (p) {
-          var o = ac.createOscillator(), g = ac.createGain();
-          o.frequency.setValueAtTime((up ? 220 : 330) * p[0], at); o.frequency.exponentialRampToValueAtTime((up ? 330 : 196) * p[0], at + len);
-          g.gain.value = vol * p[1]; o.connect(g); g.connect(swell); o.start(at); src.push(o);
+        // how many times the ground note, how loud, and how long it rings. The two bells are an exact fifth apart (3 to 2), and every
+        // part is a whole multiple, so that nothing in them lies close together and throbs: a throb feels like a heartbeat
+        [[1, 1, 1.5], [2, up ? 0.22 : 0.3, 0.9], [3, up ? 0.05 : 0.1, 0.5]].forEach(function (p) {
+          var o = ac.createOscillator(), e = ac.createGain(), v = vol * p[1] * (up ? 0.9 : 1.1);
+          o.frequency.value = (up ? 392.4 : 261.6) * p[0];
+          e.gain.setValueAtTime(0, at); e.gain.linearRampToValueAtTime(v, at + 0.08); e.gain.setTargetAtTime(0, at + 0.08, p[2]);   // a felt mallet, not a strike
+          o.connect(e); e.connect(fade); o.start(at); o.stop(at + 0.08 + 8 * p[2]); src.push(o);
         });
-        n.buffer = buf; n.loop = true; band.type = 'bandpass'; band.Q.value = 0.8;
-        band.frequency.setValueAtTime(up ? 500 : 1000, at); band.frequency.exponentialRampToValueAtTime(up ? 1500 : 320, at + len);
-        air.gain.value = vol * 0.3; n.connect(band); band.connect(air); air.connect(swell); n.start(at);
-        now = { fade: fade, src: src };
+        n.buffer = buf; n.loop = true; band.type = 'bandpass'; band.Q.value = 0.7; band.frequency.value = up ? 1300 : 480;
+        g.setValueAtTime(0, at);
+        if (up) { g.linearRampToValueAtTime(vol * 0.5, at + 0.85 * len); g.linearRampToValueAtTime(0, at + len); }
+        else { g.linearRampToValueAtTime(vol * 0.75, at + 0.2 * len); g.linearRampToValueAtTime(0, at + 0.93 * len); }
+        n.connect(band); band.connect(air); air.connect(fade); n.start(at); n.stop(at + len + 4);
+        now.push({ fade: fade, src: src });
       },
       stop: function () { hush(ac.currentTime, 0.5); }
     };
@@ -129,7 +131,7 @@ window.Calm = (function () {
   /* The 7 Hz background: one steady quiet tone in the left ear and another, 7 Hz higher, in the right. Neither ear hears a beat;
      it arises in the listener, so it needs stereo headphones. Through a loudspeaker the two would mix in the air into a real throb,
      which could also shake a phone on the chest, so it is off unless the person chooses it. Both tones lie below the breathing
-     sound (196 Hz and up), so that the two do not beat against each other. */
+     sound (261 Hz and up), so that the two do not beat against each other. */
   var LEFT = 146.5, BEAT = 7;
   function Theta(ac, to, vol, rise) {
     var join = ac.createChannelMerger(2), g = ac.createGain(), t = ac.currentTime, src = [LEFT, LEFT + BEAT].map(function (f, ear) {
@@ -172,7 +174,7 @@ window.Calm = (function () {
     var room = trial = Room(ac);
     if (key === 'voice') room.say('arrive');
     if (key === 'theta') drone = Theta(ac, room.out, 0.08, 1.5);
-    if (key === 'guide' && v === 'tone') { var t = Tone(ac, room.bed, 0.2), a = ac.currentTime + 0.1; t.turn('in', a, 3.5); setTimeout(function () { if (trial === room) t.turn('out', a + 3.5, 5); }, 3300); setTimeout(t.stop, 9000); }
+    if (key === 'guide' && v === 'bells') { var t = Bells(ac, room.bed, 0.2), a = ac.currentTime + 0.1; t.turn('in', a, 3.5); setTimeout(function () { if (trial === room) t.turn('out', a + 3.5, 5); }, 3300); setTimeout(t.stop, 9000); }
   }
   function settings(button, offer) {
     var box = document.createElement('dialog'), style = document.createElement('style');
@@ -198,5 +200,5 @@ window.Calm = (function () {
     document.body.append(box); button.onclick = function () { box.showModal(); };
   }
   if (get('voice') !== 'off') load(null, get('voice'));
-  return { get: get, load: load, Room: Room, Tone: Tone, Theta: Theta, Script: Script, settings: settings, VOICES: VOICES, WORDS: WORDS };
+  return { get: get, load: load, Room: Room, Bells: Bells, Theta: Theta, Script: Script, settings: settings, VOICES: VOICES, WORDS: WORDS };
 })();

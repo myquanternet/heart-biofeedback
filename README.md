@@ -1,6 +1,6 @@
 # Heart biofeedback
 
-**This is version 2, the calmer one.** After feedback from users it has no audible heartbeat unless you turn it on, a softer and lower voice, guided relaxation, and a breathing sound that climbs on the in-breath and sinks on the out-breath. Version 1 is on the `main` branch and at the addresses below.
+**This is version 2, the calmer one.** After feedback from users it has no audible heartbeat unless you turn it on, a softer and lower voice, guided relaxation, and a breathing sound of two soft bells, high for the in-breath and low for the out-breath. Version 1 is on the `main` branch and at the addresses below.
 
 Two small web apps for relaxation practice. They run in the phone's browser and use only the phone's own sensors.
 They are not medical devices.
@@ -9,7 +9,7 @@ They are not medical devices.
 The front camera reads the pulse from the face. A turning 3D glass heart beats with it, a ring, a sound and a soft voice guide the breath, and the heart's colour and a number show how strongly the pulse follows the breath (resonance). A session lasts 5, 10 or 15 minutes, and afterwards it can be saved or shared as a CSV file.
 
 **Chest app** — https://heart-biofeedback.vercel.app/wave/
-The phone lies on the chest and its motion sensors feel each heartbeat. A rising and falling sound, timed by the heartbeats, and a soft voice guide the breath. A session lasts 5, 10 or 15 minutes. The heart turns and takes the colour of the live resonance. At the end there is a report with the score, minute by minute.
+The phone lies on the chest and its motion sensors feel each heartbeat. Two soft bells (in and out), timed by the heartbeats, and a soft voice guide the breath. A session lasts 5, 10 or 15 minutes. The heart turns and takes the colour of the live resonance. At the end there is a report with the score, minute by minute.
 
 ## Folders
 
