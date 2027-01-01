@@ -151,9 +151,9 @@ Some users said that hearing their heartbeat made them tense, and that the waves
 | [Elliott et al. 2004](https://pmc.ncbi.nlm.nih.gov/articles/PMC8109322) | A trial of slow breathing with a device that plays two different tones, one for the in-breath and one for the out-breath | It tested blood pressure, not which sound is easiest to follow | Summary |
 | [Oneda et al. 2010](https://www.nature.com/articles/hr201074) | 27 people with mild high blood pressure. Slow breathing led by a device's sounds lowered sympathetic nerve activity, and calm music did not | Small, and one session | Summary |
 
-**For the apps:** the heartbeat is silent unless the person turns it on. In-breath and out-breath are two different sounds, so either can be recognised at any moment. The voice names each breath at first and then steps back. That this is calmer is **our expectation, from users' comments. It has not been tested.** A fair test is to let the same people try both versions in random order and ask how tense they feel before and after.
+**For the apps:** the heartbeat is silent unless the person turns it on. In-breath and out-breath are two different sounds: a high bell and a low bell, each followed by quiet air that lasts as long as the breath. The first sound of version 2 was a tone that climbed and sank. Users of the chest app found it stressful, like a siren, so it was replaced on 1 January 2027. Nothing in the new sound slides in pitch. The voice names each breath at first and then steps back. That this is calmer is **our expectation, from users' comments. It has not been tested.** A fair test is to let the same people try both versions in random order and ask how tense they feel before and after.
 
-**Still to check on a real phone:** a phone's speaker shakes the phone a little. The breathing sound has nothing below about 190 Hz to keep this small, but its effect on the heartbeat reading has not been measured.
+**Still to check on a real phone:** a phone's speaker shakes the phone a little. The breathing sound has very little below about 190 Hz to keep this small, but its effect on the heartbeat reading has not been measured.
 
 ### The 7 Hz binaural background
 

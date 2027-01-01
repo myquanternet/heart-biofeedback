@@ -61,7 +61,7 @@ function startMiddle() {
   const cut = ac.createBiquadFilter(); cut.type = 'highpass'; cut.frequency.value = 190; cut.connect(room.bed); sea = Session.Sea(ac, cut, 0.12); sea.set(0.35, ac.currentTime, 1);
   const from = clock(), until = from + session.G1 - session.G0; talk = Talk(); mark.from = from;
   if (mark.kind === 'natural') return show('Breathe as you like', 'Rest, and let the breath do what it does.');
-  tone = Calm.Tone(ac, room.bed, 0.2);
+  tone = Calm.Bells(ac, room.bed, 0.2); mark.guide = 'bells';
   const late = () => Math.min(0.35, ac.outputLatency || ac.baseLatency || 0);
   const turn = (turn, at, i, len) => {
     if (at > until - 1) return;
@@ -113,7 +113,7 @@ async function start(kind, study) {
     [SETTLE, () => { bowl(1); show('Breathe normally', 'Stay still.'); }],
     [SETTLE + 1.5, () => say('normal')],
     [A0, () => { on = true; mark.a0 = rows.length; }],
-    [session.A1, () => { mark.a1 = rows.length; if (isSound(kind)) show('Breathe as you like', 'A soft sound comes next.'); else if (kind === 'natural') { show('Breathe as you like', 'There is nothing to follow.'); say('normal'); } else { show('Breathe with the sound', 'In as it rises. Out as it falls. Softly, into the belly.'); say('tones'); } }],
+    [session.A1, () => { mark.a1 = rows.length; if (isSound(kind)) show('Breathe as you like', 'A soft sound comes next.'); else if (kind === 'natural') { show('Breathe as you like', 'There is nothing to follow.'); say('normal'); } else { show('Breathe with the bells', 'High bell, breathe in. Low bell, breathe out. Softly, into the belly.'); say('bells'); } }],
     [session.G0, () => { if (rows.length < 1500) return stop('Too few readings', 'Keep the screen on and this page open during the session.'); startMiddle(); }],
     [session.G1, () => { stopMiddle(); show('Let your breath be', 'Stay still.'); say('quiet'); }],
     [session.B0, () => { mark.b0 = rows.length; }],
@@ -149,7 +149,7 @@ function answer(yes) {
   $('ask').hidden = true; show('Reading your session'); mark.hypnagogic = yes;
   setTimeout(() => {
     let m = null; try { m = Measure.analyse(rows, mark); } catch (e) { log.push('analysis: ' + e.message); }
-    const slim = m && { before: m.before, during: m.during, after: m.after, vibration: { follow: m.vibration.follow, unsure: m.vibration.unsure } }, B = book(), x = { at: mark.begun, kind: mark.kind, bpm: mark.bpm, study: mark.study, yes, voice: mark.voice, beatsCounted: mark.beats || null, m: slim };
+    const slim = m && { before: m.before, during: m.during, after: m.after, vibration: { follow: m.vibration.follow, unsure: m.vibration.unsure } }, B = book(), x = { at: mark.begun, kind: mark.kind, bpm: mark.bpm, study: mark.study, yes, voice: mark.voice, guide: mark.guide, beatsCounted: mark.beats || null, m: slim };
     mark.measures = m; B.add(x); $('save').hidden = rows.length < 600; home();
     const sound = B === SoundStudy, n = B.counted().length, a = slim && slim.after, clear = a ? 'The phone read ' + a.beatsClear + '% of your heartbeats and ' + a.breathClear + '% of your breathing in the quiet end.' : 'The phone could not read this session well.';
     if (!mark.study) { show('What was measured', Study.KINDS[mark.kind][0] + ' session'); $('results').innerHTML = one(slim); $('results').hidden = false; }

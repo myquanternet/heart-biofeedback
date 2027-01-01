@@ -4,7 +4,7 @@
   'use strict';
   var AC = window.AudioContext || window.webkitAudioContext, Calm = window.Calm;
   if (!AC || !Calm) return;
-  var ctx = null, room = null, tone = null, theta = null, script = null, last = 0, turned = '', count = 0, from = 0, ended = false, on = false, half = 0;
+  var ctx = null, room = null, bells = null, theta = null, script = null, last = 0, turned = '', count = 0, from = 0, ended = false, on = false, half = 0;
   var log = window.__log = [];
 
   // Browsers allow sound only after a tap, so it is opened on the first one.
@@ -38,7 +38,7 @@
   // Two soft bowls when the session is over, and a word for those who closed their eyes.
   window.HeartChime = function () {
     if (!room) return;
-    ended = true; if (tone) tone.stop(); if (theta) theta.stop(); theta = null;
+    ended = true; if (bells) bells.stop(); if (theta) theta.stop(); theta = null;
     room.bowl(330, 0.3); room.bowl(264, 0.3, 1.6);
     var r = room; setTimeout(function () { if (room === r) say('end'); }, 3200);
   };
@@ -46,13 +46,13 @@
     if (room) room.close();
     room = Calm.Room(ctx); ended = false; on = true; turned = ''; count = praised = 0; from = now;
     half = 30000 * (+(document.querySelector('#len [aria-checked="true"]') || { dataset: {} }).dataset.min || 10);
-    tone = Calm.get('guide') === 'off' ? null : Calm.Tone(ctx, room.bed, 0.2);
+    bells = Calm.get('guide') === 'off' ? null : Calm.Bells(ctx, room.bed, 0.2);
     theta = Calm.get('theta') === 'on' ? Calm.Theta(ctx, room.out, 0.08) : null;
     script = Calm.Script(half > 150000 ? 2 : 1, look);
     if (Calm.get('voice') !== 'off') Calm.load(ctx, Calm.get('voice'));
     say('ring');
   }
-  function finish() { on = false; if (theta) theta.stop(0.3); theta = null; if (!ended && room) { room.close(); room = null; } tone = null; }
+  function finish() { on = false; if (theta) theta.stop(0.3); theta = null; if (!ended && room) { room.close(); room = null; } bells = null; }
 
   (function watch() {
     var now = performance.now(), s = window.__pulse && window.__pulse.state, runs = s && s.reason !== 'off' && s.reason !== 'starting';
@@ -63,7 +63,7 @@
       if (b.kind !== turned && now - from > 5500 && (turned || b.kind === 'in' && b.left > 0.8 * b.len)) {   // the first sound waits for the voice, and for a whole in-breath
         if (turned && b.kind === 'in') count++;
         turned = b.kind;
-        if (tone) tone.turn(b.kind, ctx.currentTime, b.left);
+        if (bells) bells.turn(b.kind, ctx.currentTime, b.left);
         var left = 2 * half - (now - from), line = left > 12000 && script(b.kind, count, now - from > 1.2 * half);
         if (line) say(line);
       }
@@ -79,5 +79,5 @@
     requestAnimationFrame(watch);
   })();
   var btn = document.getElementById('sound');
-  if (btn) Calm.settings(btn, { voice: ['deep', 'warm', 'off'], guide: ['tone', 'off'], heart: ['off', 'on'], theta: ['off', 'on'] });
+  if (btn) Calm.settings(btn, { voice: ['deep', 'warm', 'off'], guide: ['bells', 'off'], heart: ['off', 'on'], theta: ['off', 'on'] });
 })();
