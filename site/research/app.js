@@ -4,6 +4,7 @@
 const $ = id => document.getElementById(id);
 const FIXED = 6, PACES = [6.5, 6, 5.5, 5, 4.5], TRY = 120;     // breaths a minute; seconds for each pace that is tried
 const SETTLE = 14, A0 = SETTLE + 7.5, END = 900, AFTER = 180;
+const READER = 2;                                            // how beats are found after a session. Version 1 missed many clear ones, so a pace found with it is not used
 const SOUND = 1200, SLIDE = 780;                             // the sound test: 20 minutes of sound, of which the first 13 slide
 const isSound = kind => kind in SoundStudy.KINDS, book = () => mark.test === 'sound' ? SoundStudy : Study;
 // when each part starts, in seconds: before (own breath), the middle part, after (own breath again)
@@ -134,13 +135,14 @@ function found() {
   setTimeout(() => {
     let list = [];
     try {
-      const part = rows.slice(mark.a0), F = Session.Follower(mark.ks); for (const r of part) F.push(r); let beats = F.beats; try { beats = Session.refine(part, beats, mark.k); } catch (e) {}
-      const B = Measure.breath(part), g = mark.from; list = PACES.map((bpm, i) => { const a = g + i * TRY + 30, r = Measure.rsa(beats, B, a, a + TRY - 30), took = B.starts.map((t, j) => B.good[j] && t >= a && B.starts[j + 1] <= a + TRY - 30 ? B.starts[j + 1] - t : 0).filter(Boolean); return { bpm, followed: took.length > 3 && Math.abs(60 / Measure.mean(took) / bpm - 1) < 0.12, swing: r && +r.swing.toFixed(1), score: r && Math.round(r.score) }; });
+      const part = rows.slice(mark.a0), beats = Measure.beats(part, mark.ks);
+      const B = Measure.breath(part), g = mark.from; list = PACES.map((bpm, i) => { const a = g + i * TRY + 30, own = beats.filter(b => b.t >= a && b.t < a + TRY - 30), felt = own.length ? own.filter(b => b.real).length / own.length : 0, r = felt < 0.7 ? null : Measure.rsa(beats, B, a, a + TRY - 30), took = B.starts.map((t, j) => B.good[j] && t >= a && B.starts[j + 1] <= a + TRY - 30 ? B.starts[j + 1] - t : 0).filter(Boolean); return { bpm, followed: took.length > 3 && Math.abs(60 / Measure.mean(took) / bpm - 1) < 0.12, felt: Math.round(100 * felt), swing: r && +r.swing.toFixed(1), score: r && Math.round(r.score) }; });
     } catch (e) {}
     const ok = list.filter(p => p.followed && p.score != null), best = ok.length >= 3 ? ok.reduce((p, q) => q.score > p.score || q.score === p.score && q.swing > p.swing ? q : p) : null;
     $('save').hidden = rows.length < 600; mark.paces = list; home();
     if (!best || !best.score) return show('No clear pace yet', 'The phone could not read enough of it. Try again with the phone just left of the breastbone, on thin clothing.');
-    Study.pace({ bpm: best.bpm, at: mark.begun, list }); home(); show('Your pace is ' + best.bpm + ' breaths a minute', 'The study can begin. Leave it for another day if you like.');
+    const close = ok.filter(p => p !== best && p.score > 0.7 * best.score).map(p => p.bpm); // one short try of each pace can't tell such small differences apart
+    Study.pace({ bpm: best.bpm, at: mark.begun, reader: READER, list }); home(); show('Your pace is ' + best.bpm + ' breaths a minute', (close.length ? close.join(' and ') + (close.length > 1 ? ' were' : ' was') + ' nearly as good, so take it as a rough figure. ' : '') + 'The study can begin. Leave it for another day if you like.');
   }, 300);
 }
 // the one question, before any number is worked out or shown
@@ -149,7 +151,7 @@ function answer(yes) {
   $('ask').hidden = true; show('Reading your session'); mark.hypnagogic = yes;
   setTimeout(() => {
     let m = null; try { m = Measure.analyse(rows, mark); } catch (e) { log.push('analysis: ' + e.message); }
-    const slim = m && { before: m.before, during: m.during, after: m.after, vibration: { follow: m.vibration.follow, unsure: m.vibration.unsure } }, B = book(), x = { at: mark.begun, kind: mark.kind, bpm: mark.bpm, study: mark.study, yes, voice: mark.voice, guide: mark.guide, beatsCounted: mark.beats || null, m: slim };
+    const slim = m && { before: m.before, during: m.during, after: m.after, vibration: { follow: m.vibration.follow, unsure: m.vibration.unsure } }, B = book(), x = { at: mark.begun, kind: mark.kind, bpm: mark.bpm, study: mark.study, yes, voice: mark.voice, guide: mark.guide, reader: READER, beatsCounted: mark.beats || null, m: slim };
     mark.measures = m; B.add(x); $('save').hidden = rows.length < 600; home();
     const sound = B === SoundStudy, n = B.counted().length, a = slim && slim.after, clear = a ? 'The phone read ' + a.beatsClear + '% of your heartbeats and ' + a.breathClear + '% of your breathing in the quiet end.' : 'The phone could not read this session well.';
     if (!mark.study) { show('What was measured', Study.KINDS[mark.kind][0] + ' session'); $('results').innerHTML = one(slim); $('results').hidden = false; }
@@ -252,4 +254,5 @@ $('go').onclick = () => {
 for (const k in Study.KINDS) { const b = document.createElement('button'), s = document.createElement('small'); b.textContent = Study.KINDS[k][0]; s.textContent = Study.KINDS[k][1]; b.append(s); b.onclick = () => start(k, false); $('kinds').append(b); }
 document.addEventListener('visibilitychange', () => { if (document.hidden && running) stop('Stopped', 'The page has to stay open during the session.'); });
 Calm.settings($('sound'), { voice: ['deep', 'warm', 'off'] });
-home();
+const redo = Study.state.pace && Study.state.pace.reader !== READER; if (redo) Study.pace(null);
+home(); if (redo) show('One even wave', 'The app missed clear heartbeats when it worked out your pace. That is fixed, so please find your pace once more. It takes 12 minutes.');

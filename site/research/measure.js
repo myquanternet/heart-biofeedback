@@ -120,6 +120,37 @@ window.Measure = (() => {
     return swing > 30 ? null : { bpm: mean(ok.map(p => p[1])), swing, steady, score: 100 * (1 - Math.exp(-swing / 8)) * Math.min(1, Math.max(0, (steady - 0.3) / 0.5)) };
   }
 
+  /* Every heartbeat of a finished session. The live follower has to decide at once and loses clear beats when the chest moves with the
+     breath. Here the whole session is known: the beats it did find are averaged into a pattern, that pattern is compared with every
+     moment of the session, and the row of beats is taken that fits best as a whole without sudden jumps of the rhythm. Both sensors are tried and the
+     clearer one is used. fit is how much a beat looks like the pattern (0 by chance, 1 the same); below ALIKE it does not count as felt. */
+  const ALIKE = 0.5;
+  function find(rows, ks) {
+    const fs = 120, t0 = rows[0][0], n = Math.floor((rows[rows.length - 1][0] - t0) / 1000 * fs), A = Math.round(0.12 * fs), W = Math.round(0.42 * fs); let best = null, rough = [];
+    for (const k of ks) {
+      const F = Session.Follower([k]); for (const r of rows) F.push(r); if (F.beats.length > rough.length) rough = F.beats;
+      let seed = F.beats; try { seed = Session.refine(rows, F.beats, k); } catch (e) {} seed = seed.filter(b => b.real); if (seed.length < 20) continue;
+      const gaps = []; seed.forEach((b, i) => { const d = i ? b.t - seed[i - 1].t : 0; if (d > 0.4 && d < 1.6) gaps.push(d); }); if (gaps.length < 10) continue;
+      const T = median(gaps), lo = Math.round(Math.max(0.4, 0.68 * T) * fs), hi = Math.round(Math.min(1.7, 1.45 * T) * fs), cost = []; for (let L = lo; L <= hi; L++) cost[L] = 1.5 * Math.log(L / fs / T) ** 2;
+      const Y = [0, 1, 2].map(c => { const x = new Float64Array(n); let j = 0; for (let i = 0; i < n; i++) { const t = t0 + i * 1000 / fs; while (j < rows.length - 2 && rows[j + 1][0] < t) j++; const a = rows[j], b = rows[j + 1]; x[i] = a[k + c] + (b[k + c] - a[k + c]) * Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0] || 1))); } return pass(pass(x, true, 5, fs), false, 22, fs); });
+      const power = new Float64Array(n + 1); for (let i = 0; i < n; i++) power[i + 1] = power[i] + Y[0][i] ** 2 + Y[1][i] ** 2 + Y[2][i] ** 2;
+      let list = seed.map(b => Math.round((b.t - 0.095) * fs)); // the follower shows a beat this many seconds late
+      let found = []; for (let round = 0; round < 2; round++) {
+        const tpl = [0, 1, 2].map(() => new Float64Array(W)); let e = 0;
+        for (const at of list) { const i = at - A; if (i < 0 || i + W >= n) continue; const size = Math.sqrt(power[i + W] - power[i]) || 1; for (let c = 0; c < 3; c++) for (let q = 0; q < W; q++) tpl[c][q] += Y[c][i + q] / size; }
+        for (const t of tpl) for (const v of t) e += v * v;
+        const like = new Float64Array(n); for (let i = 0; i + W < n; i++) { let s = 0; for (let c = 0; c < 3; c++) { const y = Y[c], t = tpl[c]; for (let q = 0; q < W; q++) s += y[i + q] * t[q]; } like[i + A] = s / Math.sqrt(e * (power[i + W] - power[i]) + 1e-18); }
+        const sum = new Float64Array(n), from = new Int32Array(n).fill(-1);
+        for (let i = 0; i < n; i++) { let top = 0; for (let L = lo; L <= hi && L <= i; L++) { const v = sum[i - L] - cost[L]; if (v > top) { top = v; from[i] = i - L; } } sum[i] = top + like[i]; }
+        let i = n - 1; for (let j = Math.max(0, n - hi); j < n; j++) if (sum[j] > sum[i]) i = j;
+        found = []; for (; i > 0; i = from[i]) { const a = like[i - 1], b = like[i], c = like[i + 1] || 0, bend = a - 2 * b + c; found.push({ t: (i + (bend < 0 ? Math.max(-1, Math.min(1, 0.5 * (a - c) / bend)) : 0)) / fs, real: b >= ALIKE, fit: b, i }); }
+        found.reverse(); list = found.filter(b => b.real).map(b => b.i); if (list.length < 20) break;
+      }
+      const fit = found.length ? median(found.map(b => b.fit)) : 0; if (found.length && (!best || fit > best.fit)) best = { fit, list: found.map(b => ({ t: b.t, real: b.real })) };
+    }
+    return best ? best.list : rough.map(b => ({ t: b.t, real: false })); // nothing clear enough: nothing counts as felt
+  }
+
   /* The fine vibration of the chest from 1 to 20 Hz, in quarter-hertz steps, all three directions of one sensor together.
      k: first column of the sensor. Returns the power at each step, averaged over pieces of four seconds without the restless ones. */
   function spectrum(rows, k, piece = 4) {
@@ -151,8 +182,7 @@ window.Measure = (() => {
      so only there is synchronization the body's own in every kind of session. */
   function analyse(all, mark) {
     const rows = all.slice(mark.a0), t0 = rows[0][0], sec = i => (all[Math.min(i, all.length - 1)][0] - t0) / 1000, end = (rows[rows.length - 1][0] - t0) / 1000;
-    const F = Session.Follower(mark.ks); for (const r of rows) F.push(r);
-    let beats = F.beats; try { beats = Session.refine(rows, F.beats, mark.k); } catch (e) {}
+    const beats = find(rows, mark.ks);
     const B = breath(rows), r1 = v => v == null || !isFinite(v) ? null : +v.toFixed(1), r2 = v => v == null || !isFinite(v) ? null : +v.toFixed(2);
     // the first minute with a guide is left out: the breath is still settling
     const parts = { before: [0, sec(mark.a1)], during: [sec(mark.g0) + 60, sec(mark.g1)], after: [sec(mark.b0), end] }, out = {}, minutes = [], fine = [];
@@ -181,5 +211,5 @@ window.Measure = (() => {
     }
     return { before: out.before, during: out.during, after: out.after, vibration: { follow, unsure, list: fine }, beats: beats.map(b => [+b.t.toFixed(3), b.real ? 1 : 0]), breathStarts: B.starts.map((t, i) => [+t.toFixed(2), B.good[i] ? 1 : 0]) };
   }
-  return { breath, where, lock, rsa, spectrum, around7, analyse, median, mean, LOCK };
+  return { beats: find, breath, where, lock, rsa, spectrum, around7, analyse, median, mean, LOCK };
 })();
