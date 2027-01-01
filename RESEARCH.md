@@ -225,6 +225,10 @@ All of it uses the breath as it was really taken, read from the slow tilt of the
 - **Vibration from 1 to 20 Hz**, the share of its energy near 7 Hz, and whether its peak moves with the pulse.
 - **Signal quality**: how many heartbeats and breaths were clearly read.
 
+**How heartbeats are found after a session.** The beats found while the session ran are averaged into a pattern. The pattern is compared with every moment of the session, and the row of beats is taken that fits best as a whole without sudden jumps of the rhythm. Until 1 January 2027 the app used only the beats found live. On a real recording of slow, deep breathing these missed almost half of beats that were in fact clear in both motion sensors, and that changed which pace came out best. In simulated sessions with known beats the new way found them to within about 5 thousandths of a second, and in recordings without any heart it reported no felt beats. The live guide still uses the old way, because it can't look ahead.
+
+**The personal pace is a rough figure.** Each pace is tried once, always from fast to slow, so a difference between paces can also come from relaxing or tiring over time. The app says so when another pace scored more than 70% of the best one.
+
 ### What simulation says
 
 - With no coupling, the app wrongly said "more than chance" in 6 of 150 simulated sessions, close to the 5% it is meant to allow. A strong natural lock was found every time (60 of 60).
