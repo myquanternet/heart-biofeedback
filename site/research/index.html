@@ -21,6 +21,11 @@
 <div id="big" hidden></div>
 <p id="text"></p>
 <div id="ask" hidden><button id="yes">Yes</button><button id="no">No</button></div>
+<div id="ears" hidden>
+<div class="two"><button id="left" class="quiet">Left</button><button id="right" class="quiet">Right</button></div>
+<button id="earsGo">Both are right. Start</button>
+<button id="earsNo" class="quiet">I hear it in both ears</button>
+</div>
 <div id="results" hidden></div>
 <button id="go">Start</button>
 <button id="save" hidden>Save session data</button>
@@ -29,13 +34,24 @@
 <details id="about"><summary>How the study works</summary>
 <p>First, one session finds the slow pace your pulse follows best. Then come 12 sessions of 15 minutes: three of each of four kinds, in random order. Some guide your breath and some leave it alone.</p>
 <p>The app does not say which kind you are getting, and keeps the numbers back until the twelfth session, because knowing them could change what you notice. After each session it asks one question.</p>
-<p>One session a day, at the same hour and in the same position, gives the fairest comparison. The 7 Hz background and the audible heartbeat are off here.</p>
+<p>One session a day, at the same hour and in the same position, gives the fairest comparison. The 7 Hz background and the audible heartbeat are off in these.</p>
 <p>Twelve sessions are a pilot. They show whether the method works, not whether one kind is better.</p>
 <p><a href="https://github.com/myquanternet/heart-biofeedback/blob/research/RESEARCH.md#10-the-research-version">The plan and the measurements</a></p>
 </details>
 <details id="free"><summary>Try one kind</summary>
 <p>These sessions do not count for the study, and you see the numbers at once.</p>
 <div id="kinds"></div>
+</details>
+<details id="sounds"><summary>Sound test</summary>
+<p>A separate test, apart from the twelve sessions. A soft tone pulses ten times a second, slows to seven over 13 minutes and stays there for seven more. Nothing guides your breath.</p>
+<p>There are three versions: a binaural beat, a plain beat that both ears hear, and a tone with no beat. Each session plays one of them, picked at random, and does not say which. Nine sessions of 25 minutes, three of each, on other days than the breathing sessions.</p>
+<p>You need stereo headphones and the phone on your chest. This shows what you notice, not what your brain waves do. If it bothers you, stop. If you have epilepsy, ask your doctor first.</p>
+<div id="soundBody"></div>
+<button id="soundGo"></button>
+<button id="soundCsv" class="quiet" hidden>Save results as a file</button>
+<button id="soundReveal" class="quiet" hidden>Show the results now</button>
+<button id="soundWipe" class="quiet" hidden>Start the sound test again</button>
+<p class="last"><a href="https://github.com/myquanternet/heart-biofeedback/blob/research/RESEARCH.md#11-the-sound-test">The studies behind it</a></p>
 </details>
 <details id="kept" hidden><summary>Results</summary>
 <div id="keptBody"></div>
@@ -51,6 +67,7 @@
 <script src="/heart3d.js"></script>
 <script src="/calm.js"></script>
 <script src="measure.js"></script>
+<script src="slide.js"></script>
 <script src="study.js"></script>
 <script src="app.js"></script>
 <script>document.querySelectorAll(".pic").forEach(window.Heart3D)</script>

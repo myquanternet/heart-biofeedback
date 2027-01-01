@@ -1,6 +1,6 @@
 # Research behind the apps
 
-What is known, what is only an idea, and what we found while building. Last updated 30 December 2026.
+What is known, what is only an idea, and what we found while building. Last updated 1 January 2027.
 
 This page is background for a relaxation tool. It is not medical advice, and neither app is a medical device.
 
@@ -20,6 +20,7 @@ This page is background for a relaxation tool. It is not medical advice, and nei
 | Heartbeats keep closer step with the breath in deep sleep than when awake (phase synchronization, CRPS) | **Supported** by overnight recordings of 112 and 189 healthy people |
 | Bringing heart and breath into step helps a person fall asleep | **Not tested.** The step may be a result of sleep, not its cause |
 | Slow breathing before bed shortens the time to fall asleep | **Promising but thin.** People report better sleep; measured sleep is inconclusive |
+| A plain beat works better than a binaural one | **Open.** At 7 Hz the brain followed a plain beat more strongly in one small study. Nobody we know of has compared the two for a beat that slides down. See [the sound test](#11-the-sound-test) |
 | These apps help a person enter the hypnagogic state | **Not tested yet.** The [research version](#10-the-research-version) is built to test it |
 
 ## Four rhythms that are easy to confuse
@@ -158,11 +159,7 @@ Some users said that hearing their heartbeat made them tense, and that the waves
 
 An optional background in version 2: 146.5 Hz in the left ear, 153.5 Hz in the right.
 
-| Study | What it found | Limits | Checked |
-|---|---|---|---|
-| [Ingendoh et al. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10198548) | Systematic review of 14 EEG studies of binaural beats, ten of them with theta. Five fitted the idea that the brain follows the beat, eight did not, one was mixed. All studies that hid the beat in pink noise found nothing | Methods differed so much that the authors see no clear trend | Text |
-| [Orozco Perez et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7082494) | 16 people, a 7 Hz beat (396.5 and 403.5 Hz). The brain followed it, but less than an ordinary 7 Hz beat heard by both ears. **Mental relaxation and absorption did not change** | Small. Its tones were higher than ours | Text |
-| [Garcia-Argibay et al. 2019](https://pubmed.ncbi.nlm.nih.gov/30073406/) | Meta-analysis of 22 studies on memory, attention, anxiety and pain: a medium effect (g = 0.45), including less anxiety. Longer listening, and listening before the task, worked better | Many kinds of beat, not 7 Hz in particular | Summary |
+The studies are in [section 11](#11-the-sound-test).
 
 **For the apps:** the background is a sound some people may like. We do not claim that it creates theta waves or a hypnagogic state. It is off by default, and saved chest sessions note whether it was on, so that sessions with and without it can be compared. The tones are not hidden in noise. We chose low tones because they seem gentler and stay clear of the breathing sound. No study tells us that they work as well as higher ones.
 
@@ -268,6 +265,74 @@ Nothing here has been checked against an ECG or a breathing belt.
 - **What counts against the idea:** if a larger study finds "Yes" no more common after heart-timed than after fixed sessions, the feedback adds nothing to this experience.
 
 A "Yes" is what a person reports. It is not a measured sleep stage.
+
+## 11. The sound test
+
+Can a sound move brain waves towards 7 Hz, and which sound does it best? Three things are often mixed up:
+
+- **The brain follows the beat.** A small response at exactly the rate of the beat shows up in the EEG.
+- **Theta rises.** There is more activity between 4 and 8 Hz, the brain's own.
+- **The experience changes.** People feel calmer, or drift off.
+
+One can happen without the others. No study we found shows that a sound brings the whole brain to a steady 7 Hz.
+
+**The kinds of beat.** *Binaural*: one tone in each ear, a few hertz apart. The beat arises in the listener, and headphones are needed. *Plain* (monaural): the two tones are mixed first, so both ears hear the beat itself. *Pulsed* (isochronic): one tone switched on and off.
+
+### Studies that found something
+
+| Study | What it found | Limits | Checked |
+|---|---|---|---|
+| [Orozco Perez et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7082494) | 16 people, 8 minutes each of a binaural and a plain beat at 7 Hz (396.5 and 403.5 Hz). The brain followed both, and **the plain beat more strongly** | Theta as a whole did not rise, and fell in one region with the binaural beat. Relaxation and absorption did not change | Text |
+| [Seifi Ala et al. 2018](https://www.sciencedirect.com/science/article/abs/pii/S1746809418300296) | 15 people, binaural 7 Hz (200 and 207 Hz). Nothing after 3 minutes; changes at the sides and top of the head after 6, and in brain networks after 9 | Small, and the changes were regional | Summary |
+| [Jirakittayakorn & Wongsawat 2017](https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2017.00365/full) | 28 people, binaural 6 Hz (250 and 256 Hz) for 30 minutes. Theta rose nearly everywhere within 10 minutes, and the rise then shrank | The comparison was silence, not another sound. Some low moods (annoyed, depressed, confused) went **up** | Text |
+| [Scala et al. 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12098959/) | 20 people at 6 Hz, 10 minutes each. Only the binaural beat raised 6 Hz activity above silence; the plain beat did not | Everyone heard them in the same order, binaural first after silence. The two were not compared directly | Text |
+| [Kahathuduwa et al. 2025](https://www.mdpi.com/2673-9488/5/4/44) | 25 people. A binaural beat that **slid down** from each person's own main rhythm, steered by their EEG. All went below 8 Hz, against 12% with a tone without a beat | One sensor on the forehead, where eye movements show up. Authors founded the company behind it. Registered after the data were collected | Text |
+| [Slide from 10 to 4 Hz](https://www.academia.edu/64409364/Psychophysiological_reactivity_to_auditory_Binaural_Beats_stimulation_in_the_alpha_and_theta_EEG_brain_wave_frequency_bands_A_randomized_double_blind_and_placebo_controlled_study_in_human_healthy_young_adult_subjects) | According to our notes: 12 people. Brain waves slowed over 25 minutes with a binaural beat sliding down, and not with the same noise without beats | We could not open it | Not read |
+| [Beats from 0 to 3 Hz and sleep, 2024](https://academic.oup.com/sleep/article/47/10/zsae097/7647043) | 10 people. They fell asleep in about 6 minutes instead of 12 with a changing binaural beat | The comparison was **no sound**. The EEG did not follow the beat. Paid for mainly by an electronics maker | Text |
+| [Costa et al. 2024](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2024.1369485/full) | 31 people, 10 minutes of a very slow plain beat (0.2 Hz). Theta rose late in the sound | Silence was rated more relaxing than the beat, and a soft melody more pleasant | Text |
+| [Roberts et al. 2018](https://www.repository.cam.ac.uk/bitstream/1810/285440/1/Roberts_Clarke_CogNeuro_AAM.pdf) | 40 people in the EEG part, 36 minutes of pulsed tones **with flashing light** at 5.5 Hz. Theta rose, also afterwards | Light and sound together, so the sound's share is unknown. Flashing light can trigger seizures, so we don't use it | Text |
+| [Gordon et al. 2026](https://doi.org/10.1038/s41598-026-37700-x) | 40 people, ten minutes of drumming at each of three speeds. Those whose brains followed **four** beats a second more closely reported stronger altered states | They reported them at every speed, so it may mark who is open to such states, not what the drum does | Summary |
+| [Hsiao et al. 2026](https://link.springer.com/article/10.1007/s00221-026-07387-7) | According to our notes: 52 people after cycling, 20 minutes of binaural beats at 5.5 to 8.5 Hz. Theta and alpha rose at the front of the head | We could not open it | Not read |
+| [Meditative states, 2026](https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0335580) | 219 students in two experiments, five minutes at home. They felt calmer and more focused after 6 Hz binaural beats | No EEG, and the study was advertised as being about well-being | Text |
+| [Garcia-Argibay et al. 2019](https://pubmed.ncbi.nlm.nih.gov/30073406/) | Meta-analysis of 22 studies on memory, attention, anxiety and pain: a medium effect (g = 0.45), including less anxiety. Longer listening, and listening before the task, worked better | Many kinds of beat, not 7 Hz in particular | Summary |
+
+### Studies that found nothing, or disagree
+
+| Study | What it found | Limits | Checked |
+|---|---|---|---|
+| [Ingendoh et al. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10198548) | Systematic review of 14 EEG studies of binaural beats, ten of them with theta. Five fitted the idea that the brain follows the beat, eight did not, one was mixed. All studies that hid the beat in pink noise found nothing | Methods differed so much that the authors see no clear trend | Text |
+| [Goodin et al. 2012](https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0034789) | 31 people, binaural 7 and 16 Hz. No change in brain waves or alertness compared with white noise | Only two minutes of each, during a task | Text |
+
+### What we take from them
+
+- A plain beat is the better supported way to make the brain **follow** 7 Hz. Whether a binaural beat or a plain one brings more theta, or more drifting, is open.
+- Very short listening mostly fails. The clearest theta effects came after 6 to 10 minutes, and longer was not always better.
+- Sliding down from a waking rhythm is a plausible idea with little evidence behind it. Both slide studies we know of used binaural beats.
+- A beat buried in noise did poorly, so we play it without noise.
+
+### The test
+
+It is part of the research version, and separate from the twelve breathing sessions.
+
+| Version | What plays |
+|---|---|
+| Binaural | 245 Hz left and 255 Hz right at first, 246.5 and 253.5 Hz at the end |
+| Plain beat | the same two tones, mixed, in both ears |
+| No beat | 250 Hz in both ears |
+
+The beat slides from 10 to 7 a second over 13 minutes, about as fast as in the 10 to 4 Hz study, and stays at 7 for seven more. So the sound lasts 20 minutes, and the whole session 25, with two quiet minutes before and after. 250 Hz is the pitch of the 2017 study. All three versions have the same loudness in each ear, and all need headphones, so that nothing else differs. The app first checks that left and right are separate. Nothing guides the breath. The phone lies on the chest and reads pulse and breathing as in the breathing study.
+
+Nine sessions, three rounds with each version once in random order. The app does not say which one played until the end. Then the same question: *Were you in a hypnagogic state at any point during this session?*
+
+**Set before the first session.** Main comparison: the share of "Yes" with the plain beat against the binaural one. Second: both against no beat. Without a difference there, any effect may come simply from lying still for 25 minutes with a soft sound.
+
+**What it can't show**
+
+- **Brain waves.** The phone can't measure them. Only an EEG can tell whether 7 Hz was reached.
+- **That one sound is better**, from nine sessions. Three "Yes" against one can easily be chance. More rounds can be added.
+- **A fully hidden comparison.** A plain beat is a clear pulse, a binaural one is fainter, and no beat is smooth. A listener may guess, and expecting it to work can change the answer.
+
+**Checked so far:** the sound itself, by calculation. The beat starts at 10 and ends at 7 a second in the plain version, neither ear alone has any beat in the binaural one, and the loudness is equal within 2%. No person had used the test when this was written.
 
 ---
 

@@ -126,8 +126,9 @@ window.Measure = (() => {
     const fs = 60, t0 = rows[0][0], n = Math.floor((rows[rows.length - 1][0] - t0) / 1000 * fs), W = piece * fs, F = []; for (let f = 1; f <= 20; f += 0.25) F.push(f);
     if (n < 5 * W) return null;
     const ax = [0, 1, 2].map(c => { const x = new Float64Array(n); let j = 0; for (let i = 0; i < n; i++) { const t = t0 + i * 1000 / fs; while (j < rows.length - 2 && rows[j + 1][0] < t) j++; const a = rows[j], b = rows[j + 1]; x[i] = a[k + c] + (b[k + c] - a[k + c]) * Math.min(1, Math.max(0, (t - a[0]) / Math.max(1e-6, b[0] - a[0]))); } return pass(x, true, 0.8, fs); });
-    const parts = [];
-    for (let s = 0; s + W <= n; s += W / 2) parts.push(F.map(f => { const w = 2 * Math.PI * f / fs; let p = 0; for (const x of ax) { let re = 0, im = 0; for (let i = 0; i < W; i++) { const h = (0.5 - 0.5 * Math.cos(2 * Math.PI * i / W)) * x[s + i]; re += h * Math.cos(w * i); im += h * Math.sin(w * i); } p += re * re + im * im; } return p; }));
+    // the same few hundred sines serve every piece, so they are worked out once
+    const wave = F.map(f => { const c = new Float64Array(W), q = new Float64Array(W), w = 2 * Math.PI * f / fs; for (let i = 0; i < W; i++) { const h = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / W); c[i] = h * Math.cos(w * i); q[i] = h * Math.sin(w * i); } return [c, q]; }), parts = [];
+    for (let s = 0; s + W <= n; s += W / 2) parts.push(wave.map(([c, q]) => { let p = 0; for (const x of ax) { let re = 0, im = 0; for (let i = 0; i < W; i++) { re += x[s + i] * c[i]; im += x[s + i] * q[i]; } p += re * re + im * im; } return p; }));
     const all = parts.map(p => p.reduce((s, v) => s + v, 0)), typical = median(all), calm = parts.filter((p, i) => all[i] < 4 * typical);
     return { hz: F, power: F.map((f, i) => mean(calm.map(p => p[i]))), kept: calm.length / parts.length };
   }

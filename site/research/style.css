@@ -21,3 +21,8 @@ th,td{padding:9px 4px;border-top:1px solid var(--line);text-align:right;font-wei
 tr>:first-child{text-align:left}
 thead th{border-top:0;color:var(--muted);font-size:15px}
 td small,th small{display:block;color:var(--muted);font-size:14px;line-height:1.25}
+#ears{width:100%;max-width:360px;display:grid;gap:14px}
+#ears .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#ears #earsGo{padding:18px 20px}
+#soundGo{width:100%;padding:16px 20px;font-size:18px}
+details .last{margin:14px 0 0}

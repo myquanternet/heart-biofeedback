@@ -14,12 +14,14 @@ The phone lies on the chest and its motion sensors feel each heartbeat. A rising
 **Research version of the chest app** — https://heart-biofeedback-research.vercel.app/research/
 Compares four kinds of session in random order (natural breathing, a fixed pace, a personal pace, a heart-timed pace), with the same length, voice and sound. It adds a measure of how closely heartbeats keep step with the breath (CRPS), always shown next to what chance alone would give. The plan, and a trap in the measurement, are in [RESEARCH.md](RESEARCH.md#10-the-research-version).
 
+It also holds a separate **sound test**: a beat that slides from 10 to 7 a second, as a binaural beat, a plain beat, or no beat at all, picked at random and not named until the end. It needs stereo headphones. See [the studies and the plan](RESEARCH.md#11-the-sound-test).
+
 ## Folders
 
 - `site/` is exactly what is live. To publish, deploy this folder as a static site (on Vercel: project `heart-biofeedback`, root directory `site`).
   - files at its top: the camera app, built and made small
   - `site/wave/`: the chest app, plain source (no build step)
-  - `site/research/`: the research version, plain source. `app.js` runs the sessions, `study.js` keeps the random plan and the results, `measure.js` holds the measurements. It uses `site/wave/session.js` for the heartbeat
+  - `site/research/`: the research version, plain source. `app.js` runs the sessions, `study.js` keeps the random plan and the results, `measure.js` holds the measurements. `slide.js` makes the sounds of the sound test. It uses `site/wave/session.js` for the heartbeat
   - `site/about/`: the longer explanation that both apps link to
   - `site/chest/`: a 30-second check of whether the phone can feel the heart, and a helper the chest app uses
 - `camera-source/` is the readable source of the camera app.

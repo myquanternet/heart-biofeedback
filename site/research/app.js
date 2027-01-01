@@ -1,10 +1,14 @@
 /* The research version of the chest app. Four kinds of session that differ only in what times the breath. Length, voice, body
-   scan, background sound and screen are the same in all four, and every measurement is made on the breath that was really taken. */
+   scan, background sound and screen are the same in all four, and every measurement is made on the breath that was really taken.
+   The sound test is a second study beside it, with its own plan and results: nothing guides the breath, and only the sound differs. */
 const $ = id => document.getElementById(id);
 const FIXED = 6, PACES = [6.5, 6, 5.5, 5, 4.5], TRY = 120;     // breaths a minute; seconds for each pace that is tried
 const SETTLE = 14, A0 = SETTLE + 7.5, END = 900, AFTER = 180;
+const SOUND = 1200, SLIDE = 780;                             // the sound test: 20 minutes of sound, of which the first 13 slide
+const isSound = kind => kind in SoundStudy.KINDS, book = () => mark.test === 'sound' ? SoundStudy : Study;
 // when each part starts, in seconds: before (own breath), the middle part, after (own breath again)
 function times(kind) {
+  if (isSound(kind)) { const A1 = A0 + 120, G0 = A1 + 8, G1 = G0 + SOUND; return { A1, G0, G1, B0: G1 + 8, B1: 1500 }; }
   if (kind === 'pace') { const A1 = A0 + 60, G0 = A1 + 14.5, G1 = G0 + TRY * PACES.length; return { A1, G0, G1, B0: G1 + 8, B1: G1 + 20 }; }
   return { A1: A0 + 120, G0: A0 + 134.5, G1: END - AFTER - 8, B0: END - AFTER, B1: END };
 }
@@ -43,12 +47,16 @@ function Talk() {
   const due = s => n < lines.length && s >= lines[n][0] ? lines[n++][1] : null;
   return {
     turn(turn, i, s) { const line = i < 3 ? turn : i === 3 ? turn + '2' : turn === 'out' ? due(s) : null; if (line) say(line); },
-    tick(s) { if (mark.kind === 'natural') { const line = due(s); if (line) say(line); } }
+    tick(s) { if (!pace) { const line = due(s); if (line) say(line); } }
   };
 }
 function startMiddle() {
   const first = rows.slice(mark.a0, mark.a1), gyro = first.some(r => r[4] || r[5] || r[6]), clear = k => { try { return Wave.part(first, k).clear || 0; } catch (e) { return 0; } };
   mark.k = gyro && clear(4) >= clear(1) ? 4 : 1; mark.ks = gyro ? [4, 1] : [1]; mark.g0 = rows.length;
+  if (mark.test === 'sound') { // no surf here: in the studies that hid a beat in noise, the brain did not follow it
+    mark.from = clock(); mark.sound = { pitch: Slide.PITCH, from: Slide.FROM, to: Slide.TO, slide: SLIDE, total: SOUND }; talk = Talk(); tone = Slide.start(ac, room.out, mark.kind, ac.currentTime + 0.1, SLIDE, SOUND);
+    return show('Rest and listen', 'There is nothing to do.');
+  }
   // a quiet even surf in every kind of session; low notes would shake the phone, so they are left out
   const cut = ac.createBiquadFilter(); cut.type = 'highpass'; cut.frequency.value = 190; cut.connect(room.bed); sea = Session.Sea(ac, cut, 0.12); sea.set(0.35, ac.currentTime, 1);
   const from = clock(), until = from + session.G1 - session.G0; talk = Talk(); mark.from = from;
@@ -83,7 +91,7 @@ function finish(quiet) {
 }
 function stop(title, text) {
   const done = { at: mark.begun, kind: mark.kind, study: mark.study, seconds: Math.round((Date.now() - mark.begun) / 1000) };
-  finish(true); if (done.study) text = 'This session does not count. The next one will be of the same kind.'; if (gotEvent) Study.stopped(done); home(); show(title, text);
+  finish(true); if (done.study) text = 'This session does not count. The next one will be of the same kind.'; if (gotEvent) book().stopped(done); home(); show(title, text);
 }
 async function start(kind, study) {
   ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); if (room) room.close(); room = Calm.Room(ac);
@@ -95,8 +103,8 @@ async function start(kind, study) {
   }
   try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}
   const own = Study.state.pace; session = times(kind); running = true; gotEvent = false; rows = [];
-  mark = { research: 1, kind, study, begun: Date.now(), voice: Calm.get('voice'), bpm: kind === 'personal' ? (own ? own.bpm : FIXED) : kind === 'fixed' || kind === 'heart' ? FIXED : null };
-  document.body.classList.add('run'); $('results').hidden = $('save').hidden = $('ask').hidden = $('home').hidden = true; $('big').hidden = false; $('go').hidden = false; $('go').textContent = 'Stop'; scrollTo(0, 0);
+  mark = { research: 1, test: isSound(kind) ? 'sound' : 'breath', kind, study, begun: Date.now(), voice: Calm.get('voice'), bpm: kind === 'personal' ? (own ? own.bpm : FIXED) : kind === 'fixed' || kind === 'heart' ? FIXED : null };
+  document.body.classList.add('run'); $('results').hidden = $('save').hidden = $('ask').hidden = $('ears').hidden = $('home').hidden = true; $('big').hidden = false; $('go').hidden = false; $('go').textContent = 'Stop'; scrollTo(0, 0);
   window.addEventListener('devicemotion', onMotion);
   show('Lie down, phone on your chest', 'There is nothing to get right.'); say('lie');
   const steps = [
@@ -105,7 +113,7 @@ async function start(kind, study) {
     [SETTLE, () => { bowl(1); show('Breathe normally', 'Stay still.'); }],
     [SETTLE + 1.5, () => say('normal')],
     [A0, () => { on = true; mark.a0 = rows.length; }],
-    [session.A1, () => { mark.a1 = rows.length; if (kind === 'natural') { show('Breathe as you like', 'There is nothing to follow.'); say('normal'); } else { show('Breathe with the sound', 'In as it rises. Out as it falls. Softly, into the belly.'); say('tones'); } }],
+    [session.A1, () => { mark.a1 = rows.length; if (isSound(kind)) show('Breathe as you like', 'A soft sound comes next.'); else if (kind === 'natural') { show('Breathe as you like', 'There is nothing to follow.'); say('normal'); } else { show('Breathe with the sound', 'In as it rises. Out as it falls. Softly, into the belly.'); say('tones'); } }],
     [session.G0, () => { if (rows.length < 1500) return stop('Too few readings', 'Keep the screen on and this page open during the session.'); startMiddle(); }],
     [session.G1, () => { stopMiddle(); show('Let your breath be', 'Stay still.'); say('quiet'); }],
     [session.B0, () => { mark.b0 = rows.length; }],
@@ -141,13 +149,13 @@ function answer(yes) {
   $('ask').hidden = true; show('Reading your session'); mark.hypnagogic = yes;
   setTimeout(() => {
     let m = null; try { m = Measure.analyse(rows, mark); } catch (e) { log.push('analysis: ' + e.message); }
-    const slim = m && { before: m.before, during: m.during, after: m.after, vibration: { follow: m.vibration.follow, unsure: m.vibration.unsure } }, x = { at: mark.begun, kind: mark.kind, bpm: mark.bpm, study: mark.study, yes, voice: mark.voice, beatsCounted: mark.beats || null, m: slim };
-    mark.measures = m; Study.add(x); $('save').hidden = rows.length < 600; home();
-    const n = Study.counted().length, a = slim && slim.after, clear = a ? 'The phone read ' + a.beatsClear + '% of your heartbeats and ' + a.breathClear + '% of your breathing in the quiet end.' : 'The phone could not read this session well.';
+    const slim = m && { before: m.before, during: m.during, after: m.after, vibration: { follow: m.vibration.follow, unsure: m.vibration.unsure } }, B = book(), x = { at: mark.begun, kind: mark.kind, bpm: mark.bpm, study: mark.study, yes, voice: mark.voice, beatsCounted: mark.beats || null, m: slim };
+    mark.measures = m; B.add(x); $('save').hidden = rows.length < 600; home();
+    const sound = B === SoundStudy, n = B.counted().length, a = slim && slim.after, clear = a ? 'The phone read ' + a.beatsClear + '% of your heartbeats and ' + a.breathClear + '% of your breathing in the quiet end.' : 'The phone could not read this session well.';
     if (!mark.study) { show('What was measured', Study.KINDS[mark.kind][0] + ' session'); $('results').innerHTML = one(slim); $('results').hidden = false; }
-    else if (n >= Study.total) { show('The study is complete', 'Your twelve sessions are side by side under Results.'); $('kept').open = true; }
-    else show('Session ' + n + ' of ' + Study.total + ' is saved', clear);
-    if (!Study.kept) $('text').textContent = 'This browser did not store the result. Save the session data now.';
+    else if (n >= B.total) { show(sound ? 'The sound test is complete' : 'The study is complete', 'Your sessions are side by side under ' + (sound ? 'Sound test.' : 'Results.')); $(sound ? 'sounds' : 'kept').open = true; }
+    else show((sound ? 'Sound session ' : 'Session ') + n + ' of ' + B.total + ' is saved', clear);
+    if (!B.kept) $('text').textContent = 'This browser did not store the result. Save the session data now.';
   }, 300);
 }
 
@@ -172,8 +180,22 @@ function together() {
     return '<tr><td>' + Study.KINDS[k][0] + '</td><td>' + (own.length ? own.filter(x => x.yes).length + ' of ' + own.length : '–') + '</td><td>' + (mid(of('during', 'rsa')) ?? '–') + '</td><td>' + (mid(of('after', 'crps')) ?? '–') + '</td><td>' + (mid(of('after', 'crpsChance')) ?? '–') + '</td></tr>';
   }).join('') + '</tbody></table><p>Middle values of each kind. CRPS is the percentage of time in step. With three sessions of a kind, differences here can easily be chance.</p>';
 }
+function heard() {
+  const list = SoundStudy.counted().slice(0, SoundStudy.seen), mid = a => { a = a.filter(x => x != null); return a.length ? Math.round(Measure.median(a) * 10) / 10 : '–'; };
+  return '<table><thead><tr><th>Sound</th><th>Yes</th><th>Breaths<small>a minute</small></th><th>Pulse<small>change</small></th></tr></thead><tbody>' + Object.keys(SoundStudy.KINDS).map(k => {
+    const own = list.filter(x => x.kind === k), part = (x, p, key) => x.m && x.m[p] ? x.m[p][key] : null;
+    return '<tr><td>' + SoundStudy.KINDS[k][0] + '</td><td>' + (own.length ? own.filter(x => x.yes).length + ' of ' + own.length : '–') + '</td><td>' + mid(own.map(x => part(x, 'during', 'breaths'))) + '</td><td>' + mid(own.map(x => { const a = part(x, 'before', 'pulse'), b = part(x, 'during', 'pulse'); return a == null || b == null ? null : b - a; })) + '</td></tr>';
+  }).join('') + '</tbody></table><p>Breaths and pulse are middle values while the sound played. Pulse change is against the two minutes before it.</p><p>With three sessions of a sound, differences here can easily be chance. The plain beat can be heard as a pulse, so you may have known which it was, and expecting it to work can change the answer. Nothing here shows what your brain waves did.</p>';
+}
+function homeSound() {
+  const n = SoundStudy.counted().length, all = n >= SoundStudy.total;
+  $('soundGo').textContent = all ? 'Add nine more sessions' : 'Start sound session ' + (n + 1) + ' of ' + SoundStudy.total;
+  $('soundBody').innerHTML = !n ? '' : (SoundStudy.open ? heard() : '') + (SoundStudy.seen === n ? '' : '<p>' + n + ' of ' + SoundStudy.total + ' sound sessions done. Which sound you had stays hidden until the last one. The file shows it.</p>');
+  $('soundCsv').hidden = !SoundStudy.state.sessions.length; $('soundReveal').hidden = SoundStudy.seen === n; $('soundWipe').hidden = !SoundStudy.state.sessions.length;
+}
 // the first screen, which is also the one after a session
 function home() {
+  homeSound(); $('ears').hidden = true;
   const n = Study.counted().length, own = Study.state.pace, all = n >= Study.total, any = Study.state.sessions.length > 0;
   $('home').hidden = $('go').hidden = false; $('go').textContent = !own ? 'Find your pace' : all ? 'Try a heart-timed session' : 'Start session ' + (n + 1) + ' of ' + Study.total;
   show('One even wave', !own ? 'Lie on your back, phone flat on your chest. This first session takes ' + Math.round(times('pace').B1 / 60) + ' minutes.' : all ? 'The study is complete.' : 'Fifteen minutes on your back, phone flat on your chest. Follow what you hear.');
@@ -181,11 +203,11 @@ function home() {
   $('keptBody').innerHTML = Study.open ? together() : '<p>' + n + ' of ' + Study.total + ' study sessions done. The numbers stay hidden until the last one. The file holds everything, also the kind of each session.</p>';
   $('wipe').textContent = 'Start the study again'; $('reveal').textContent = 'Show the numbers now';
 }
-function csv() {
+function csv(B) {
   const parts = ['before', 'during', 'after'], keys = ['pulse', 'breaths', 'swing', 'steady', 'rsa', 'crps', 'crpsChance', 'hold', 'holdChance', 'rank', 'above', 'beatsPerBreath', 'share7', 'over7', 'peak', 'beatsClear', 'breathClear'], cell = x => x == null ? '' : x;
   const head = ['started', 'in_study', 'number', 'kind', 'pace_bpm', 'hypnagogic', 'numbers_seen', ...parts.flatMap(p => keys.map(k => p + '_' + k)), 'peak_follows_pulse', 'peak_follows_unsure']; let n = 0;
-  const body = Study.state.sessions.map(x => [new Date(x.at).toISOString(), x.study, x.study ? ++n : '', x.kind, cell(x.bpm), x.yes ? 'yes' : 'no', !!Study.state.shown && x.at > Study.state.shown, ...parts.flatMap(p => keys.map(k => cell(x.m && x.m[p] && x.m[p][k]))), cell(x.m && x.m.vibration.follow), cell(x.m && x.m.vibration.unsure)]);
-  const stops = Study.state.stopped.map(x => [new Date(x.at).toISOString(), x.study, '', x.kind + ' (stopped after ' + x.seconds + ' s)']);
+  const body = B.state.sessions.map(x => [new Date(x.at).toISOString(), x.study, x.study ? ++n : '', x.kind, cell(x.bpm), x.yes ? 'yes' : 'no', !!B.state.shown && x.at > B.state.shown, ...parts.flatMap(p => keys.map(k => cell(x.m && x.m[p] && x.m[p][k]))), cell(x.m && x.m.vibration.follow), cell(x.m && x.m.vibration.unsure)]);
+  const stops = B.state.stopped.map(x => [new Date(x.at).toISOString(), x.study, '', x.kind + ' (stopped after ' + x.seconds + ' s)']);
   return [head, ...body, ...stops].map(r => r.join(',')).join('\r\n') + '\r\n';
 }
 function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
@@ -205,9 +227,23 @@ $('save').onclick = async () => {
   download(await zip('session.json', JSON.stringify({ version: 10, saved: new Date().toISOString(), columns: 'ms,ax,ay,az,gx,gy,gz', mark, rows: rows.map(r => r.map((x, i) => i ? +x.toFixed(3) : +(x - t0).toFixed(1))) })), 'research-' + stamp(mark.begun) + '.zip');
   b.disabled = false; b.textContent = 'Saved to downloads'; setTimeout(() => { b.textContent = 'Save session data'; }, 4000);
 };
-$('csv').onclick = () => download(new Blob(['\ufeff' + csv()], { type: 'text/csv' }), 'research-results-' + stamp(Date.now()) + '.csv');
-$('reveal').onclick = () => { const b = $('reveal'); if (b.textContent !== 'Tap again to show') { b.textContent = 'Tap again to show'; return; } Study.show(); home(); $('kept').open = true; };
-$('wipe').onclick = () => { const b = $('wipe'); if (b.textContent !== 'Tap again to delete all results') { b.textContent = 'Tap again to delete all results'; return; } Study.restart(); $('kept').open = false; $('results').hidden = true; home(); };
+const file = (B, name) => download(new Blob(['\ufeff' + csv(B)], { type: 'text/csv' }), name + stamp(Date.now()) + '.csv');
+$('csv').onclick = () => file(Study, 'research-results-'); $('soundCsv').onclick = () => file(SoundStudy, 'sound-test-results-');
+// what can't be taken back needs a second tap
+const twice = (id, again, act) => { $(id).onclick = () => { const b = $(id); if (b.textContent !== again) { b.dataset.first = b.textContent; b.textContent = again; return; } b.textContent = b.dataset.first; act(); }; };
+twice('reveal', 'Tap again to show', () => { Study.show(); home(); $('kept').open = true; });
+twice('wipe', 'Tap again to delete all results', () => { Study.restart(); $('kept').open = false; $('results').hidden = true; home(); });
+twice('soundReveal', 'Tap again to show', () => { SoundStudy.show(); home(); });
+twice('soundWipe', 'Tap again to delete the sound results', () => { SoundStudy.restart(); home(); });
+// before a sound session: are the headphones on, in stereo, and the right way round?
+$('soundGo').onclick = () => {
+  if (!SoundStudy.next) { SoundStudy.more(); return home(); }
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+  $('home').hidden = $('go').hidden = $('save').hidden = $('results').hidden = true; $('ears').hidden = false; scrollTo(0, 0);
+  show('Put on your headphones', 'Tap each side. You should hear it in that ear only. Set the volume so that the tone is soft.');
+};
+$('left').onclick = () => Slide.ear(ac, 0); $('right').onclick = () => Slide.ear(ac, 1);
+$('earsGo').onclick = () => start(SoundStudy.next, true); $('earsNo').onclick = () => { home(); show('Stereo headphones are needed', 'If both ears hear the same, look for “mono audio” in the accessibility settings of your phone and turn it off.'); };
 $('yes').onclick = () => answer(true); $('no').onclick = () => answer(false);
 $('go').onclick = () => {
   if (running) return stop('Stopped', 'Start again when you are ready.');
